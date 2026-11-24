@@ -40,8 +40,8 @@ Things to try:
   is Raney's lemma doing its job in front of you.
 - Open a term of S³ in Plate IV·b to see the subdigons with a central
   quadrilateral that the coefficient counts.
-- Set up any equation you like, press copy link, and send it. The URL
-  reproduces your exact setup.
+- Set up any equation you like, press share this equation, and send it. The
+  link opens the playground on your exact setup.
 
 The site is plain HTML, CSS, and ES modules, with no framework and no build
 step, so GitHub Pages serves the repo as-is.

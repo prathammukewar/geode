@@ -250,7 +250,8 @@ function runPlayground() {
   }
   if (!shifted[1]) return showPlayError('the linear coefficient vanishes at this center; nudge a coefficient or the center.');
   const { ts, scale } = toGeometricForm(shifted);
-  const { partials } = seriesPartials(ts, play.maxV);
+  const { partials, terms } = seriesPartials(ts, play.maxV);
+  const counted = terms.reduce((a, t) => a + t.C, 0n);
   const entries = [...partials.entries()];
   const S = entries[entries.length - 1][1];
   const est = play.center + scale * S;
@@ -295,7 +296,8 @@ function runPlayground() {
   const digitCount = Math.max(0, estStr.slice(0, match).replace(/[^0-9]/g, '').length);
   $('digit-status').textContent = isComplex
     ? 'the nearest true root is complex; the real series is chasing its real part.'
-    : `${digitCount} digit${digitCount === 1 ? '' : 's'} agree with the true root at this level.`;
+    : `${digitCount} digit${digitCount === 1 ? '' : 's'} agree with the true root at this level. The terms in the sum count ${Number(counted).toLocaleString('en-US')} subdivided polygons between them.`;
+  play.digits = isComplex ? 0 : digitCount;
 
   drawErrChart(entries.map(([V, s]) => {
     const x = play.center + scale * s;
@@ -420,9 +422,25 @@ function drawRootsPlane(roots, target, trail) {
     ${+target.re.toPrecision(6)}${Math.abs(target.im) > 1e-8 ? ` ${target.im > 0 ? '+' : '−'} ${+Math.abs(target.im).toPrecision(6)}i` : ''}${Number.isFinite(last) ? `, and its current estimate is ${+last.toPrecision(6)}` : ''}.</p>`;
 }
 
-function updateHash() {
+function stateHash() {
   const f = v => String(+Number(v).toPrecision(12));
-  history.replaceState(null, '', `#q=${play.coeffs.map(f).join('_')}&a=${f(play.center)}&n=${play.maxV}`);
+  return `#q=${play.coeffs.map(f).join('_')}&a=${f(play.center)}&n=${play.maxV}`;
+}
+// Only once the reader has touched the playground. Rewriting the address on a
+// plain visit would break links to sections and leave an ugly URL to share.
+function updateHash() {
+  if (play.live) history.replaceState(null, '', stateHash());
+}
+function polyText(c) {
+  const sup = { 2: '²', 3: '³', 4: '⁴', 5: '⁵' };
+  let s = '';
+  for (let i = c.length - 1; i >= 0; i--) {
+    if (!c[i]) continue;
+    const num = String(+Math.abs(c[i]).toPrecision(6));
+    const body = (i === 0 || num !== '1' ? num : '') + (i === 0 ? '' : 'x' + (sup[i] || ''));
+    s += s ? (c[i] < 0 ? ' − ' : ' + ') + body : (c[i] < 0 ? '−' : '') + body;
+  }
+  return s || '0';
 }
 function drawErrChart(points) {
   const W = 340, H = 232, L = 44, R = 12, T = 12, B = 42;
@@ -504,15 +522,20 @@ $('two-pass').addEventListener('click', () => {
   runPlayground();
 });
 $('reset-center').addEventListener('click', () => { play.center = play.baseCenter; runPlayground(); });
-$('copy-link').addEventListener('click', () => {
+$('copy-link').addEventListener('click', async () => {
   const btn = $('copy-link');
-  navigator.clipboard.writeText(location.href).then(() => {
-    btn.textContent = 'copied ✓';
-    setTimeout(() => { btn.textContent = 'copy link'; }, 1600);
-  }).catch(() => {
-    btn.textContent = 'copy the address bar';
-    setTimeout(() => { btn.textContent = 'copy link'; }, 2500);
-  });
+  history.replaceState(null, '', stateHash());
+  const url = location.origin + location.pathname + stateHash();
+  const text = play.digits >= 3 && !play.diverging
+    ? `Polygons solved ${polyText(play.coeffs)} = 0 to ${play.digits} digits.`
+    : `Can polygons solve ${polyText(play.coeffs)} = 0?`;
+  const flash = (label, ms) => { btn.textContent = label; setTimeout(() => { btn.textContent = 'share this equation'; }, ms); };
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Solving Polynomials with Polygons', text, url }); } catch { /* the person closed the sheet */ }
+    return;
+  }
+  navigator.clipboard.writeText(`${text} ${url}`).then(() => flash('copied ✓', 1600))
+    .catch(() => flash('copy the address bar', 2500));
 });
 (function initFromHash() {
   const h = new URLSearchParams(location.hash.slice(1));
@@ -526,10 +549,33 @@ $('copy-link').addEventListener('click', () => {
   play.maxV = Math.min(14, Math.max(2, Math.round(Number(h.get('n')) || 10)));
   $('level-slider').value = play.maxV;
   play.preset = null;
+  play.shared = true;
 })();
 renderPresets();
 renderPolyInputs();
 runPlayground();
+play.live = true;
+// Jump to an element and stay on it while the page settles. The plates are
+// drawn by script and the web fonts arrive late, so a first jump can stop short.
+function landOn(target) {
+  // stop as soon as the reader does anything; the browser's own scroll
+  // adjustments must not count as the reader moving
+  let moved = false;
+  for (const type of ['wheel', 'touchstart', 'keydown', 'mousedown']) {
+    window.addEventListener(type, () => { moved = true; }, { once: true, passive: true });
+  }
+  const land = () => { if (!moved) target.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+  land();
+  window.addEventListener('load', land, { once: true });
+  if (document.fonts) document.fonts.addEventListener('loadingdone', land);
+  for (const ms of [400, 1200, 2500]) setTimeout(land, ms);
+}
+if (play.shared) {
+  // someone opened a shared equation: take them to it instead of the top of the page
+  $('shared-note').hidden = false;
+  $('shared-note').previousElementSibling.hidden = true;
+  landOn($('playground-plate'));
+}
 
 /* ---------- Plate IV: central faces ---------- */
 const CENTRAL_TYPES = [
@@ -674,3 +720,64 @@ renderCentral();
       `<p class="embed-foot"><a href="${location.origin + location.pathname}" target="_top">part of Geode: solving polynomials with polygons ↗</a></p>`);
   }
 }
+
+/* ---------- hero: polygons solve a quintic while you watch ---------- */
+{
+  const out = $('hero-digits');
+  if (out) {
+    const coeffs = [-1, -1, 0, 0, 0, 1]; // x⁵ − x − 1
+    const rootStr = String(+allRoots(coeffs).find(([, im]) => Math.abs(im) < 1e-9)[0].toPrecision(16));
+    const frames = [];
+    let center = 1.25, counted = 0n; // 1.25 is one Newton step from the guess x = 1
+    for (let pass = 1; pass <= 2; pass++) {
+      const { ts, scale } = toGeometricForm(shiftPoly(coeffs, center));
+      const { partials, terms } = seriesPartials(ts, 10);
+      if (pass === 1) counted = terms.reduce((a, t) => a + t.C, 0n);
+      let x = center;
+      for (const [V, s] of partials) {
+        x = center + scale * s;
+        const str = String(+x.toPrecision(16));
+        if (frames.length && frames[frames.length - 1].str === str) break;
+        frames.push({ pass, V, str });
+      }
+      center = x;
+    }
+    const paint = i => {
+      const f = frames[i];
+      let m = 0;
+      while (m < Math.min(f.str.length, rootStr.length) && f.str[m] === rootStr[m]) m++;
+      const digits = f.str.slice(0, m).replace(/[^0-9]/g, '').length;
+      const last = i === frames.length - 1;
+      out.innerHTML = `<span class="match">${f.str.slice(0, m)}</span>${f.str.slice(m)}`;
+      $('hero-status').textContent = last
+        ? `${digits} digits right after two passes of the series, from the counts of ${Number(counted).toLocaleString('en-US')} subdivided polygons.`
+        : `pass ${f.pass} of 2 · polygons with up to ${f.V} vertices · ${digits} digit${digits === 1 ? '' : 's'} right`;
+      $('hero-replay').hidden = !last;
+    };
+    let timer;
+    const runDemo = () => {
+      clearTimeout(timer);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return paint(frames.length - 1);
+      let i = 0;
+      const step = () => {
+        paint(i);
+        if (++i < frames.length) timer = setTimeout(step, i === 1 ? 700 : 280);
+      };
+      step();
+    };
+    $('hero-replay').addEventListener('click', runDemo);
+    runDemo();
+  }
+}
+
+/* ---------- a link to a section or plate lands on it ---------- */
+{
+  let id = '';
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* malformed address */ }
+  const target = id && !id.includes('=') ? document.getElementById(id) : null;
+  if (target) landOn(target);
+}
+
+window.addEventListener('load', () => {
+  setTimeout(() => document.documentElement.classList.add('settled'), 3000);
+});

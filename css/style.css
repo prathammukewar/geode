@@ -67,9 +67,11 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+/* smooth scrolling starts only once the page has settled, so a link to a
+   section jumps straight there instead of animating through a page still loading */
+html.settled { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html, html.settled { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
@@ -598,3 +600,48 @@ body.embed main section:has(.embed-target) { display: block; padding: 0; }
 body.embed section:has(.embed-target) > *:not(.embed-target) { display: none; }
 body.embed .plate.embed-target { margin: 0; max-width: none; border: none; border-radius: 0; }
 .embed-foot { font-family: var(--mono); font-size: 0.75rem; margin: 1rem 0 0; text-align: right; }
+
+/* ---------- hero demo ---------- */
+.hero-demo {
+  max-width: 34rem;
+  margin: 1.5rem auto 0;
+  padding: 1rem 1.2rem 0.9rem;
+  background: var(--plate);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+}
+.hero-demo-eq { margin: 0; font-size: 1rem; color: var(--ink-2); }
+.hero-demo-digits {
+  margin: 0.4rem 0 0.3rem;
+  font-family: var(--mono);
+  font-size: clamp(1.3rem, 5.2vw, 2rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+.hero-demo .match { color: var(--good); font-weight: 600; }
+.hero-demo-status { margin: 0; font-family: var(--mono); font-size: 0.76rem; color: var(--muted); min-height: 2.6em; }
+.linklike { font: inherit; color: var(--link); background: none; border: none; padding: 0.2em 0.3em; text-decoration: underline; cursor: pointer; }
+
+/* anchors land below the sticky section bar */
+section, .plate { scroll-margin-top: 3.5rem; }
+
+/* ---------- phones ---------- */
+@media (max-width: 640px) {
+  nav.contents {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    white-space: nowrap;
+    gap: 0 1.2rem;
+    scrollbar-width: none;
+  }
+  nav.contents::-webkit-scrollbar { display: none; }
+  header.hero { padding-top: 4rem; }
+  .hero-band { gap: 0.4rem; margin-top: 1.6rem; }
+  .hero-band .subdigon { width: 50px; height: 50px; }
+}
+
+/* the prose paragraph margins would otherwise win inside the demo card */
+.hero-demo p { margin: 0; }
+.hero-demo .hero-demo-digits { margin: 0.4rem 0 0.3rem; }

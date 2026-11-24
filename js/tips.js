@@ -8,6 +8,7 @@ tip.setAttribute('role', 'tooltip');
 tip.hidden = true;
 document.body.appendChild(tip);
 let current = null;
+let shownAt = 0;
 
 function place(el) {
   const r = el.getBoundingClientRect();
@@ -32,6 +33,7 @@ function show(el) {
   place(el);
   el.setAttribute('aria-describedby', 'tip');
   current = el;
+  shownAt = performance.now();
 }
 
 function hide() {
@@ -53,6 +55,7 @@ new MutationObserver(muts => {
 }).observe(document.body, { childList: true, subtree: true });
 
 document.addEventListener('mouseover', e => {
+  if (current && !current.isConnected) hide();
   const el = e.target.closest('[data-tip]');
   if (el) show(el);
   else if (current && !tip.contains(e.target)) hide();
@@ -65,10 +68,16 @@ document.addEventListener('focusout', e => {
   if (current && e.target.closest('[data-tip]') === current) hide();
 });
 document.addEventListener('click', e => {
-  const el = e.target.closest('.term-def[data-tip]');
-  if (!el) return;
-  if (current === el) hide();
-  else show(el);
+  const term = e.target.closest('.term-def[data-tip]');
+  if (term) {
+    // a tap fires mouseover first, which has just opened the tip, so only a later tap closes it
+    if (current === term && performance.now() - shownAt > 400) hide();
+    else show(term);
+    return;
+  }
+  // a control was pressed or the page was tapped: the tip has done its job,
+  // and the control may have been redrawn underneath it
+  hide();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
 window.addEventListener('scroll', () => { if (current) place(current); }, { passive: true });

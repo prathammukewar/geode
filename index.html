@@ -57,15 +57,21 @@
     hiding inside counts of subdivided polygons. This page lets you play with the
     discovery, and with two papers that grew out of it.</p>
     <p class="byline">Built by Pratham Mukewar, MIT class of 2030 and co-author of two of the three papers.</p>
+    <div class="hero-demo" id="hero-demo">
+      <p class="hero-demo-eq"><span class="math"><i>x</i><sup>5</sup> − <i>x</i> − 1 = 0</span> has no formula in radicals. Polygons solve it anyway:</p>
+      <p class="hero-demo-digits"><span class="math"><i>x</i> ≈</span> <span id="hero-digits">1.167303978261419</span></p>
+      <p class="hero-demo-status"><span id="hero-status">16 digits right after two passes of the series.</span>
+        <button class="linklike" id="hero-replay" hidden>replay</button></p>
+    </div>
+    <div class="hero-actions">
+      <a class="hero-cta" href="#playground">try your own equation ↓</a>
+      <button class="hero-cta" id="share-btn" data-tip="Send this page to someone, or copy the link.">share this page</button>
+    </div>
   </div>
   <div class="hero-band" id="hero-band" role="img" aria-label="the eleven subdigons of the pentagon"></div>
   <p class="plate-note" style="text-align:center">The eleven subdigons of the pentagon. The series below knows them as
     <span class="math">5<i>t</i><sub>2</sub><sup>3</sup> + 5<i>t</i><sub>2</sub><i>t</i><sub>3</sub> + <i>t</i><sub>4</sub></span>.</p>
   <div class="display-math hero-eq" tabindex="0"><i>α</i> = 1 + <i>t</i><sub>2</sub><i>α</i><sup>2</sup> + <i>t</i><sub>3</sub><i>α</i><sup>3</sup> + <i>t</i><sub>4</sub><i>α</i><sup>4</sup> + ⋯</div>
-  <div class="hero-actions">
-    <a class="hero-cta" href="#playground">skip to the playground ↓</a>
-    <button class="hero-cta" id="share-btn" data-tip="Send this page to someone, or copy the link.">share this page</button>
-  </div>
 </header>
 
 <nav class="contents" id="contents" aria-label="contents">
@@ -189,6 +195,7 @@
   <div class="plate" id="playground-plate">
     <h3 class="plate-title">Plate III · The root playground</h3>
     <p class="try"><b>Try:</b> pick the x⁵−x−1 preset, watch the series diverge, then press re-center.</p>
+    <p class="try" id="shared-note" hidden><b>Shared with you:</b> this equation came in with the link. Change any coefficient to make it yours.</p>
     <div class="controls" id="presets"></div>
     <div class="poly-inputs" id="poly-inputs"></div>
     <p class="plate-note" id="t-readout"></p>
@@ -199,7 +206,7 @@
       </div>
       <button class="action" id="recenter" data-tip="Shift the equation so its center is the current estimate, then run the series again. This is the bootstrap step from the paper.">re-center at current estimate</button>
       <button class="action" id="reset-center" data-tip="Go back to the starting center for this equation.">reset</button>
-      <button class="action" id="copy-link" data-tip="Copy a URL that reproduces this exact equation, center, and slider setting.">copy link</button>
+      <button class="action" id="copy-link" data-tip="Send a link that opens the playground on exactly this equation.">share this equation</button>
       <button class="action" id="two-pass" data-tip="Load Wallis’s cubic at center 2, run the series, re-center, and run it once more, exactly as the Monthly paper does.">replay the paper’s two passes</button>
     </div>
     <div class="playground-grid">
