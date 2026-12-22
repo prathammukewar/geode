@@ -173,7 +173,9 @@ export function exactRoot(exact, value) {
     // p(h/k) k^n = 0 in whole numbers
     let sum = 0n;
     for (let j = exact.length - 1; j >= 0; j--) sum = sum * h0 + exact[j].n * k0 ** BigInt(exact.length - 1 - j);
-    if (sum === 0n) return (h0 < 0n ? '−' : '') + (h0 < 0n ? -h0 : h0) + (k0 === 1n ? '' : '/' + k0);
+    // 5.99999 passes 5 on its way to 6, and 5 may be a root as well
+    const close = Math.abs(Number(h0) / Number(k0) - value) <= 1e-6 * (1 + Math.abs(value));
+    if (sum === 0n && close) return (h0 < 0n ? '−' : '') + (h0 < 0n ? -h0 : h0) + (k0 === 1n ? '' : '/' + k0);
     const rest = x - Number(a);
     if (rest < 1e-12) return null;
     x = 1 / rest;

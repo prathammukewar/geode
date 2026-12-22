@@ -71,18 +71,19 @@ p { margin: 12px 0 0; }
 a { color: inherit; text-decoration-color: var(--roof); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
 dfn { font-style: normal; text-decoration: underline dotted var(--muted); text-underline-offset: 4px; cursor: help; }
-code { font-family: var(--mono); font-size: 0.94em; }
+code { font-family: var(--mono); font-size: 0.94em; white-space: nowrap; }
 .math { font-family: var(--math); font-size: 1.06em; white-space: nowrap; }
 .math sub, .math sup, .term sub, .term sup { font-size: 0.68em; line-height: 0; }
 .words { max-width: 640px; }
-.words .math { white-space: normal; }
+.note .math { white-space: normal; }
+.pair, .note .pair .math { white-space: nowrap; }
 .display { font-size: 1.22em; margin: 16px 0; }
 .note { font-size: 15px; line-height: 1.5; color: var(--muted); margin-top: 8px; }
 .note:empty { display: none; }
 .note.bad { color: var(--roof); }
 .says { font-size: 16px; color: var(--text-2); margin: 0; }
 .says b { color: var(--text); font-weight: 500; }
-.aside { color: var(--muted); font-size: 15px; margin-left: 8px; }
+.aside { display: inline-block; color: var(--muted); font-size: 15px; margin-left: 8px; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
 
 /* ---------- top line ---------- */
@@ -101,7 +102,7 @@ button { cursor: pointer; transition: background-color 140ms var(--ease), border
 .primary:hover { background: var(--text-2); }
 .quiet, .choice, .example, .root, .more { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 15px; line-height: 1.4; min-height: 36px; }
 .quiet:hover, .choice:hover, .example:hover, .root:hover, .more:hover { background: var(--raised); }
-#theme { background: none; border-color: transparent; color: var(--muted); }
+#theme { margin-right: -12px; background: none; border-color: transparent; color: var(--muted); }
 #theme:hover { background: var(--raised); color: var(--text); }
 .buttons, .choices, .examples, .roots { display: flex; flex-wrap: wrap; gap: 8px; }
 .choice[aria-pressed="true"], .root[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--ground); }
@@ -154,6 +155,7 @@ input[type="range"] { accent-color: var(--text); width: 220px; height: 32px; mar
 /* ---------- one pass, row by row ---------- */
 .ledger .controls { margin: 24px 0 16px; }
 .ledger .controls .note { margin: 0; flex: 1 1 280px; }
+.start { display: flex; align-items: center; gap: 12px; }
 #start-input { width: 132px; padding-block: 5px; }
 .scroll { overflow-x: auto; }
 .rows { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
@@ -206,10 +208,11 @@ input[type="range"] { accent-color: var(--text); width: 220px; height: 32px; mar
 .stepper output { width: 20px; text-align: center; font-weight: 500; font-variant-numeric: tabular-nums; }
 #mix-count { border-top: 1px solid var(--line); padding-top: 16px; }
 
-.series-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 2px; font-family: var(--math); font-size: 21px; }
-.bracket { display: inline-flex; flex-wrap: wrap; align-items: center; }
-.plus { padding-inline: 5px; color: var(--muted); }
-.term { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 4px 4px 0 0; padding: 3px 5px; min-height: 36px; font-family: var(--math); }
+.series-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font-family: var(--math); font-size: 20px; }
+.bracket { display: inline-flex; flex-wrap: wrap; align-items: center; row-gap: 4px; }
+.bit { display: inline-flex; align-items: center; white-space: nowrap; }
+.plus { padding-inline: 4px; color: var(--muted); }
+.term { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 4px 4px 0 0; padding: 3px 4px; min-height: 36px; font-family: var(--math); }
 .term:hover { background: var(--raised); }
 .term[aria-pressed="true"] { background: var(--text); color: var(--ground); }
 #series-gallery, #pow-gallery, #roof-groups [data-r] { margin-top: 16px; }
@@ -224,7 +227,7 @@ input[type="range"] { accent-color: var(--text); width: 220px; height: 32px; mar
 .slot:hover, .word-slot:hover { background: var(--raised); }
 #pan-says { text-align: center; }
 
-.line { font-size: 19px; line-height: 1.8; overflow-x: auto; white-space: nowrap; margin: 0; }
+.line { font-size: 19px; line-height: 1.8; white-space: normal; margin: 0; }
 .zero { color: var(--muted); }
 .survivor { font-weight: 600; color: var(--roof); }
 
@@ -259,7 +262,7 @@ summary:hover h3 { text-decoration: underline; text-decoration-color: var(--roof
 details .step { padding: 8px 0 32px; }
 details .words p:first-child { margin-top: 0; }
 .geode-table { border-collapse: collapse; font-family: var(--mono); font-size: 15px; }
-.geode-table th, .geode-table td { padding: 7px 0 7px 24px; text-align: right; font-weight: 400; }
+.geode-table th, .geode-table td { padding: 7px 8px 7px 16px; text-align: right; font-weight: 400; }
 .geode-table th { color: var(--muted); }
 .geode-table tbody th, .geode-table thead th:first-child { padding-left: 0; text-align: left; }
 .geode-table tbody td, .geode-table tbody th { border-top: 1px solid var(--line); }
@@ -299,6 +302,8 @@ body.embed .step { padding-top: 0; }
   .top { flex-wrap: wrap; gap: 8px 16px; padding-block: 12px; }
   .top nav { order: 3; width: 100%; margin: 0; gap: 20px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
   #theme { margin-left: auto; }
+  .geode-table { font-size: 13px; }
+  .geode-table th, .geode-table td { padding-inline: 7px 3px; }
   .lede { font-size: 17px; }
   .eq { margin-top: 24px; }
   .eq-row input { font-size: 18px; }
@@ -306,13 +311,24 @@ body.embed .step { padding-top: 0; }
   h2 { font-size: 27px; }
   .figure { padding: 16px; border-radius: 12px; }
   .steppers { grid-template-columns: minmax(0, 1fr); }
-  .rows th, .rows td { padding-right: 12px; }
-  .rows { font-size: 15px; }
-  .rows .num { font-size: 13px; }
-  .tiny { display: flex; margin: 0 0 4px; }
+  /* four columns don't fit a phone, so each row becomes two lines:
+     the polygon and the running total, then the pictures and what they add */
+  .rows, .rows thead, .rows tbody { display: block; }
+  .rows tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .rows thead tr { border-top: 0; padding: 0 0 8px; }
+  .rows th, .rows td, .rows thead th { border: 0; padding: 0; }
+  .rows tr > :nth-child(4) { grid-area: 1 / 2; }
+  .rows tr > :nth-child(2) { grid-area: 2 / 1; }
+  .rows tr > :nth-child(3) { grid-area: 2 / 2; }
+  .rows tr > [colspan] { grid-area: 1 / 1 / 2 / 3; }
+  .rows .num { font-size: 14px; }
+  .rows td:nth-child(2) { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+  .tiny { display: contents; }
+  .tiny + .count { margin-left: 5px; }
+  .tiny .subdigon { width: 19px; height: auto; }
   input[type="range"] { width: 100%; }
-  summary { flex-wrap: wrap; gap: 0 12px; }
-  summary::after { position: relative; }
+  summary { flex-wrap: wrap; gap: 0 12px; position: relative; padding-right: 28px; }
+  summary::after { position: absolute; right: 4px; top: 26px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html.settled { scroll-behavior: auto; }

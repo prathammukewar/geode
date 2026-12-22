@@ -4,13 +4,21 @@
 // dark rock is where the sum blows up. Nothing here is decoration: the bands
 // are level sets of digits = V · log10(radius) from solver.js.
 
+// Twelve, because a polynomial of the highest degree the page takes can have
+// twelve real roots, and no two of them should look the same.
 const MINERALS = [
   { name: 'carnelian', stops: [[104, 30, 14], [190, 74, 38], [236, 158, 116], [255, 243, 234]] },
   { name: 'blue lace', stops: [[20, 52, 92], [56, 114, 178], [150, 193, 230], [241, 248, 255]] },
   { name: 'moss', stops: [[24, 62, 44], [70, 132, 92], [157, 205, 168], [241, 251, 243]] },
   { name: 'amber', stops: [[108, 62, 6], [204, 142, 38], [240, 205, 130], [255, 249, 232]] },
   { name: 'rose', stops: [[88, 26, 56], [174, 76, 118], [226, 162, 192], [255, 243, 249]] },
+  { name: 'amethyst', stops: [[56, 34, 100], [124, 84, 190], [190, 162, 232], [247, 242, 255]] },
+  { name: 'peridot', stops: [[60, 68, 10], [146, 160, 34], [208, 218, 122], [251, 253, 234]] },
   { name: 'teal', stops: [[12, 64, 68], [42, 136, 138], [142, 205, 201], [239, 251, 250]] },
+  { name: 'jasper', stops: [[70, 8, 20], [138, 22, 44], [218, 118, 130], [255, 239, 241]] },
+  { name: 'sodalite', stops: [[18, 22, 78], [54, 60, 150], [146, 154, 222], [241, 243, 255]] },
+  { name: 'tiger eye', stops: [[56, 36, 20], [126, 86, 54], [204, 170, 136], [253, 246, 238]] },
+  { name: 'opal', stops: [[122, 78, 90], [224, 158, 172], [243, 209, 216], [255, 247, 249]] },
 ];
 const DEEPEST = 16; // bands past this many digits all read as the bright core
 

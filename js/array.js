@@ -5,7 +5,7 @@ import { geodeEntry } from './subdigons.js';
 import { choices } from './dom.js';
 
 function drawLayer(pentagons) {
-  const size = 6;
+  const size = pentagons ? 4 : 5; // the numbers get long fast
   const cell = (a, b) => `<td${pentagons === 0 && (a === 0 || b === 0) ? ' class="known"' : ''}>${geodeEntry(a, b, pentagons).toLocaleString('en-US')}</td>`;
   document.getElementById('geode-table').innerHTML = `
     <thead><tr><th scope="col"><span class="sr-only">triangles down, quadrilaterals across</span></th>

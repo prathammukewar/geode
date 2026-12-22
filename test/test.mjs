@@ -7,7 +7,7 @@ import {
   typeVectors, centralFace, centralCount, powerCoeff, geodeEntry,
 } from '../js/subdigons.js';
 import {
-  makeMap, pickStart, solveDigits, geometricForm, bySize, picturesBySize, allRoots, evalAt, residualCoeffs, decimalFraction,
+  makeMap, pickStart, solveDigits, geometricForm, shiftAt, shiftExactly, bySize, picturesBySize, allRoots, evalAt, residualCoeffs, decimalFraction,
 } from '../js/solver.js';
 import { parseEquation, prepare, exactRoot, polyToText } from '../js/poly.js';
 import { complexText, readStart, readLink, cutAt } from '../js/text.js';
@@ -171,6 +171,18 @@ for (const [typed, says] of [
 {
   const r = eq('(x-1)^2(x+3)');
   check('repeated roots are divided out', r.repeated && r.degree === 2 && polyToText(r.exact) === 'x² + 2x − 3');
+  // every whole or fractional root must be named as itself, however many there are
+  let wrong = 0, named = 0;
+  for (let n = 2; n <= 12; n++) for (const from of [-6, -3, 1]) {
+    const want = Array.from({ length: n }, (_, i) => from + i), e = eq(want.map(v => `(x - (${v}))`).join('*'));
+    const got = allRoots(e.numbers).map(z => exactRoot(e.exact, z[0])).map(v => Number(String(v).replace('−', '-'))).sort((a, b) => a - b);
+    named += n; if (got.join() !== want.join()) wrong++;
+  }
+  check('whole-number roots are named correctly', wrong === 0 && named === 231);
+  const crowd = eq('(x-1)(x-2)(x-3)(x-4)(x-5)(x-6)(x-7)(x-8)(x+1)(x+2)(x+3)(x+4)');
+  check('starting on a root adds exactly 0', shiftExactly(crowd.exact, ['8', '0'])[0].join() === '0,0' && shiftExactly(eq('5x^2-6x').exact, ['1.2', '0'])[0].join() === '0,0');
+  const slow = shiftAt([-1, -1, 0, 0, 0, 1], [0.7, -1.3]), sure = shiftExactly(eq('x^5-x-1').exact, ['0.7', '-1.3']);
+  check('the exact shift agrees with doubles', slow.every((z, i) => Math.hypot(z[0] - sure[i][0], z[1] - sure[i][1]) < 1e-12 * (1 + Math.hypot(...z))));
   check('exact roots', exactRoot(eq('(2x-1)(3x+2)').exact, 0.5) === '1/2' && exactRoot(eq('(2x-1)(3x+2)').exact, -2 / 3) === '−2/3' && exactRoot(eq('x^2=2').exact, Math.SQRT2) === null);
   check('tiny and huge coefficients survive', allRoots(eq('x^2 - 1000000000000').numbers).every(z => Math.abs(Math.abs(z[0]) - 1e6) < 1e-3));
 }
@@ -198,6 +210,7 @@ check('digits split', cutAt('2.0945', 3, 1) === 4 && cutAt('0.1736', 2, 0) === 4
   const px = paintStone(s.value, minerals, 10, new Uint8ClampedArray(64 * 64 * 4), 64);
   check('the stone is a disc', px[3] === 0 && px[(32 * 64 + 32) * 4 + 3] === 255);
   check('mirror roots share a mineral', new Set(minerals).size === 3);
+  check('twelve real roots get twelve minerals', new Set(mineralsFor(Array.from({ length: 12 }, (_, i) => [i, 0]))).size === 12);
 }
 
 /* ---------- the files themselves ---------- */

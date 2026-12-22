@@ -80,13 +80,18 @@ export function termsOfSize(n, ks = [2, 3, 4, 5, 6]) {
 }
 
 export function seriesHTML(coefficient, sizes, openKey) {
-  return sizes.map(n => {
+  // every line that wraps starts with its plus sign
+  const plus = '<span class="plus">+</span>';
+  return sizes.map((n, i) => {
     const terms = termsOfSize(n).map(m => {
       const key = typeKey(m) || 'null', C = coefficient(m);
       return termButton(key, `${C === 1n && n > 2 ? '' : C}${n === 2 ? '' : termHTML(m)}`, key === openKey);
     });
-    return `<span class="bracket">${terms.length > 1 ? '(' : ''}${terms.join('<span class="plus">+</span>')}${terms.length > 1 ? ')' : ''}</span>`;
-  }).join('<span class="plus">+</span>') + '<span class="plus">+ ⋯</span>';
+    const many = terms.length > 1;
+    const bits = terms.map((t, j) => `<span class="bit">${i || j ? plus : ''}${many && !j ? '(' : ''}${t}${many && j === terms.length - 1 ? ')' : ''}</span>`);
+    if (i === sizes.length - 1) bits.push('<span class="plus">+ ⋯</span>');
+    return `<span class="bracket">${bits.join('')}</span>`;
+  }).join('');
 }
 
 if (typeof document !== 'undefined' && document.getElementById('series-line')) {

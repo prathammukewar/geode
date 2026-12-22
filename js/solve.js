@@ -2,7 +2,7 @@
 // come out of the polygon counts.
 
 import { parseEquation, prepare, exactRoot, polyToText } from './poly.js';
-import { makeMap, pickStart, solveDigits, geometricForm, bySize, picturesBySize } from './solver.js';
+import { makeMap, pickStart, solveDigits, geometricForm, shiftExactly, bySize, picturesBySize } from './solver.js';
 import { mineralsFor, mineralColor, stoneExtent, sampleStone, paintStone } from './stone.js';
 import { cuttings } from './pictures.js';
 import { renderSubdigon } from './viz.js';
@@ -229,10 +229,10 @@ function copyDigits(button) {
 /* ---------- how one pass adds up ---------- */
 const SHAPES = { 2: 'the roof alone', 3: 'triangle', 4: 'square', 5: 'pentagon', 6: 'hexagon' };
 function drawLedger() {
-  const a = startNumbers(), form = geometricForm(st.eq.numbers, a);
+  const a = startNumbers(), form = geometricForm(st.eq.numbers, a, shiftExactly(st.eq.exact, st.start));
   const body = $('ledger-rows');
   if (!form) {
-    body.innerHTML = '<tr><td colspan="4">The curve is flat here, so there is no first step to take.</td></tr>';
+    body.innerHTML = '<tr role="row"><td role="cell" colspan="4">The curve is flat here, so there is no first step to take.</td></tr>';
     $('ledger-form').textContent = '';
     return;
   }
@@ -249,14 +249,14 @@ function drawLedger() {
     const pics = list.length
       ? `<span class="tiny">${list.map(d => renderSubdigon(d, n, { size: n === 2 ? 40 : 30, showVertices: false, decorative: true })).join('')}</span>`
       : '';
-    return `<tr><th scope="row">${SHAPES[n] || `${n} sides`}</th>
-      <td>${pics}<span class="count">${counts[i].toLocaleString('en-US')}</span></td>
-      <td class="num">${add[0] > 0 && add[1] === 0 ? '+' : ''}${complexText(add, 3)}</td>
-      <td class="num total">${agreeing(total, target)}</td></tr>`;
+    return `<tr role="row"><th scope="row" role="rowheader">${SHAPES[n] || `${n} sides`}</th>
+      <td role="cell">${pics}<span class="count">${counts[i].toLocaleString('en-US')}</span></td>
+      <td role="cell" class="num">${add[0] > 0 && add[1] === 0 ? '+' : ''}${complexText(add, 3)}</td>
+      <td role="cell" class="num total">${agreeing(total, target)}</td></tr>`;
   });
   body.innerHTML = rows.join('');
   $('ledger-form').innerHTML = ks.length
-    ? `Around ${startText()} the equation becomes <span class="math"><i>α</i> = 1 + ${ks.map(k => `<i>t</i><sub>${k}</sub><i>α</i><sup>${k}</sup>`).join(' + ')}</span>, with ${ks.map(k => `<span class="math"><i>t</i><sub>${k}</sub></span> = ${complexText(form.ts[k], 3)}`).join(', ')}.`
+    ? `Around ${startText()} the equation becomes <span class="math"><i>α</i> = 1 + ${ks.map(k => `<i>t</i><sub>${k}</sub><i>α</i><sup>${k}</sup>`).join(' + ')}</span>, with ${ks.map(k => `<span class="pair"><span class="math"><i>t</i><sub>${k}</sub></span> = ${complexText(form.ts[k], 3)}</span>`).join(', ')}.`
     : 'This equation is already a straight line, so the roof alone finishes it.';
   $('ledger-sum').textContent = `${counts.reduce((x, y) => x + y, 0).toLocaleString('en-US')} pictures counted in this pass`;
 }

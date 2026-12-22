@@ -107,13 +107,13 @@
     <label for="sides">Biggest polygon: <output id="sides-count" for="sides">10</output> sides</label>
     <input type="range" id="sides" min="2" max="14" value="10">
     <p class="note" id="sides-note"></p>
-    <label for="start-input" data-tip="A number like 1.2, or 0.5 + 2i for a point off the middle line.">Start at</label>
-    <input type="text" id="start-input" value="1.2" spellcheck="false" autocapitalize="off" autocomplete="off">
+    <div class="start"><label for="start-input" data-tip="A number like 1.2, or 0.5 + 2i for a point off the middle line.">Start at</label>
+      <input type="text" id="start-input" value="1.2" spellcheck="false" autocapitalize="off" autocomplete="off"></div>
   </div>
   <div class="scroll" tabindex="0" role="region" aria-label="One pass, polygon by polygon">
-    <table class="rows">
-      <thead><tr><th scope="col">Polygon</th><th scope="col">Ways to cut it</th><th scope="col" class="num">Adds</th><th scope="col" class="num">Total so far</th></tr></thead>
-      <tbody id="ledger-rows"></tbody>
+    <table class="rows" role="table">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Polygon</th><th scope="col" role="columnheader">Ways to cut it</th><th scope="col" role="columnheader" class="num">Adds</th><th scope="col" role="columnheader" class="num">Total so far</th></tr></thead>
+      <tbody id="ledger-rows" role="rowgroup"></tbody>
     </table>
   </div>
   <p class="note" id="ledger-sum"></p>
@@ -190,8 +190,8 @@
         <label for="fid-slider">Cut after power <output id="fid-cut" for="fid-slider">5</output></label>
         <input type="range" id="fid-slider" min="1" max="9" value="5">
       </div>
-      <p class="line math" id="fid-series" tabindex="0"></p>
-      <p class="line math" id="fid-residual" tabindex="0"></p>
+      <p class="line math" id="fid-series"></p>
+      <p class="line math" id="fid-residual"></p>
       <p class="says" id="fid-says" aria-live="polite"></p>
     </div>
   </div>

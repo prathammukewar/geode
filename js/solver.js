@@ -83,10 +83,29 @@ export function shiftAt(coeffs, a) {
   return q;
 }
 
+// The same coefficients from exact fractions and a start written in decimals,
+// worked out to 400 bits first. Big coefficients nearly cancel close to a root,
+// and doubles would leave noise where the true value is 0.
+export function shiftExactly(fractions, start) {
+  const bits = 400n, one = 1n << bits;
+  const fixed = f => (f.n * one) / f.d;
+  const [x, y] = start.map(v => fixed(decimalFraction(v)));
+  const q = fractions.map(f => [fixed(f), 0n]);
+  for (let i = 0; i < q.length; i++) {
+    for (let j = q.length - 2; j >= i; j--) {
+      const [u, v] = q[j + 1];
+      q[j] = [q[j][0] + ((x * u - y * v) >> bits), q[j][1] + ((x * v + y * u) >> bits)];
+    }
+  }
+  const abs = v => (v < 0n ? -v : v);
+  // drop what is only the rounding of the last bits, then scale back down
+  const plain = v => (abs(v) >> 120n === 0n ? 0 : Number(v >> 80n) * 2 ** -320);
+  return q.map(z => z.map(plain));
+}
+
 // r and the t values at a starting point. Returns null where p'(a) = 0, the
 // one kind of place the series cannot start.
-export function geometricForm(coeffs, a) {
-  const q = shiftAt(coeffs, a);
+export function geometricForm(coeffs, a, q = shiftAt(coeffs, a)) {
   if (cAbs(q[1]) === 0) return null;
   const r = cDiv([-q[0][0], -q[0][1]], q[1]);
   const ts = {};
