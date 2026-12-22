@@ -1,9 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Subdigon of the Day",
-  "version": "1.0.0",
-  "description": "Shows a new subdivided polygon each day, with the hyper-Catalan number that counts it and the polynomial-solving series term it belongs to.",
-  "chrome_url_overrides": {
-    "newtab": "newtab.html"
-  }
+  "version": "1.1.0",
+  "description": "A new way to cut up a polygon each day, with the number of ways there are and the series term it belongs to.",
+  "icons": { "48": "icon-48.png", "128": "icon-128.png" },
+  "chrome_url_overrides": { "newtab": "newtab.html" }
 }

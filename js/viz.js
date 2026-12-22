@@ -1,11 +1,13 @@
 // SVG rendering for subdigons. Pure string builders so the same code runs in
 // the site, the bundled single-file build, and the new-tab extension.
 
-// Vertices sit on a circle with the root edge (0, n-1) centered at the bottom.
+// Vertices sit on a circle with the roof (0, n-1) flat across the top, the way
+// the papers draw it. Numbering starts at the left end of the roof and runs
+// counterclockwise, so pieces read left to right along the bottom.
 export function vertexPositions(n, r = 44, cx = 50, cy = 50) {
   const pts = [];
   for (let i = 0; i < n; i++) {
-    const theta = -Math.PI / 2 + ((i + 0.5) * 2 * Math.PI) / n;
+    const theta = Math.PI / 2 + ((i + 0.5) * 2 * Math.PI) / n;
     pts.push([cx + r * Math.cos(theta), cy - r * Math.sin(theta)]);
   }
   return pts;
@@ -13,7 +15,7 @@ export function vertexPositions(n, r = 44, cx = 50, cy = 50) {
 
 // faces: list of vertex-index lists (a dissection from subdigons.js).
 // Returns an <svg> string. Colors come from CSS classes face-3 .. face-8.
-export function renderSubdigon(faces, n, { size = 120, showVertices = true, rootEdge = true, highlightCentral = false, decorative = false } = {}) {
+export function renderSubdigon(faces, n, { size = 120, showVertices = true, roof = true, highlightCentral = false, decorative = false } = {}) {
   const pts = vertexPositions(n);
   const p = i => `${pts[i][0].toFixed(2)},${pts[i][1].toFixed(2)}`;
   // in a gallery the surrounding count already says what the pictures are, so
@@ -43,8 +45,8 @@ export function renderSubdigon(faces, n, { size = 120, showVertices = true, root
       }
     }
   }
-  if (rootEdge && n >= 2) {
-    s += `<line class="root-edge" x1="${pts[0][0].toFixed(2)}" y1="${pts[0][1].toFixed(2)}" x2="${pts[n - 1][0].toFixed(2)}" y2="${pts[n - 1][1].toFixed(2)}"/>`;
+  if (roof && n >= 2) {
+    s += `<line class="roof" x1="${pts[0][0].toFixed(2)}" y1="${pts[0][1].toFixed(2)}" x2="${pts[n - 1][0].toFixed(2)}" y2="${pts[n - 1][1].toFixed(2)}"/>`;
   }
   if (showVertices) {
     for (const [x, y] of pts) s += `<circle class="vertex" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="2.2"/>`;
@@ -59,7 +61,7 @@ export function describeType(m) {
     .filter(([, c]) => c)
     .sort((a, b) => a[0] - b[0])
     .map(([k, c]) => `${c} ${FACE_NAMES[k] || `${Number(k) + 1}-gon`}${c > 1 ? 's' : ''}`);
-  return parts.length ? parts.join(' + ') : 'nothing (the empty subdivision)';
+  return parts.length ? parts.join(' + ') : 'just the roof';
 }
 
 // Monomial for a type vector as HTML, e.g. t₂²t₃.

@@ -3,426 +3,304 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Solving Polynomials with Polygons</title>
-<meta name="description" content="No formula in radicals exists for degree five. This page solves quintics anyway, by counting subdivided polygons. An interactive companion to the hyper-Catalan series papers.">
+<title>Geode: solve any polynomial by counting polygons</title>
+<meta name="description" content="Type an equation and get hundreds of digits of its roots from counts of cut-up polygons. A working model of the hyper-Catalan series, with the papers behind it.">
 <link rel="canonical" href="https://prathammukewar.github.io/geode/">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#FBFAF7">
+<meta name="theme-color" content="#f1f2f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131514" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Geode">
-<meta property="og:title" content="Solving Polynomials with Polygons">
-<meta property="og:description" content="No formula in radicals exists for degree five. This page solves quintics anyway, by counting subdivided polygons. An interactive companion to the hyper-Catalan series papers.">
+<meta property="og:title" content="Solve any polynomial by counting polygons">
+<meta property="og:description" content="Type an equation and get hundreds of digits of its roots from counts of cut-up polygons. Every equation has its own stone.">
 <meta property="og:url" content="https://prathammukewar.github.io/geode/">
 <meta property="og:image" content="https://prathammukewar.github.io/geode/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The title Solving Polynomials with Polygons above the eleven subdivided pentagons">
+<meta property="og:image:alt" content="A banded stone with five coloured regions, one for each root of x to the fifth minus x minus 1, beside the title">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Solving Polynomials with Polygons">
-<meta name="twitter:description" content="No formula in radicals exists for degree five. This page solves quintics anyway, by counting subdivided polygons. An interactive companion to the hyper-Catalan series papers.">
+<meta name="twitter:title" content="Solve any polynomial by counting polygons">
+<meta name="twitter:description" content="Type an equation and get hundreds of digits of its roots from counts of cut-up polygons. Every equation has its own stone.">
 <meta name="twitter:image" content="https://prathammukewar.github.io/geode/assets/og.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebSite",
+  "@type": "WebApplication",
   "name": "Geode",
-  "alternateName": "Solving Polynomials with Polygons",
   "url": "https://prathammukewar.github.io/geode/",
-  "description": "No formula in radicals exists for degree five. This page solves quintics anyway, by counting subdivided polygons. An interactive companion to the hyper-Catalan series papers.",
+  "description": "Solves polynomial equations by counting cut-up polygons, using the hyper-Catalan series.",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
   "author": { "@type": "Person", "name": "Pratham Mukewar" },
-  "about": ["hyper-Catalan numbers", "Catalan numbers", "polynomial equations", "combinatorics"],
+  "about": ["hyper-Catalan numbers", "Catalan numbers", "polynomial equations", "Newton's method", "combinatorics"],
   "citation": [
+    { "@type": "ScholarlyArticle", "name": "A Hyper-Catalan Series Solution to Polynomial Equations, and the Geode", "author": [{ "@type": "Person", "name": "N. J. Wildberger" }, { "@type": "Person", "name": "Dean Rubine" }], "url": "https://doi.org/10.1080/00029890.2025.2460966" },
     { "@type": "ScholarlyArticle", "name": "Finite Interpretations of a Hyper-Catalan Series Solution to Polynomial Equations and Visualizations", "author": { "@type": "Person", "name": "Pratham Mukewar" }, "url": "https://arxiv.org/abs/2507.20003" },
-    { "@type": "ScholarlyArticle", "name": "Finite Interpretation of the Hyper-Catalan Series Zero and its Powers", "author": [{ "@type": "Person", "name": "Dean Rubine" }, { "@type": "Person", "name": "Pratham Mukewar" }], "url": "https://arxiv.org/abs/2508.06739" },
-    { "@type": "ScholarlyArticle", "name": "A Hyper-Catalan Series Solution to Polynomial Equations, and the Geode", "author": [{ "@type": "Person", "name": "N. J. Wildberger" }, { "@type": "Person", "name": "Dean Rubine" }], "url": "https://doi.org/10.1080/00029890.2025.2460966" }
+    { "@type": "ScholarlyArticle", "name": "Finite Interpretation of the Hyper-Catalan Series Zero and its Powers", "author": [{ "@type": "Person", "name": "Dean Rubine" }, { "@type": "Person", "name": "Pratham Mukewar" }], "url": "https://arxiv.org/abs/2508.06739" }
   ]
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&family=Spline+Sans+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400&family=Atkinson+Hyperlegible+Next:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<a class="skip-link" href="#contents">skip to contents</a>
-<header class="hero">
-  <button class="theme-toggle" id="theme-toggle" aria-label="switch color theme" data-tip="Cycle between following your system, light, and dark.">theme: auto</button>
-  <div class="prose">
-    <p class="eyebrow">Geode · an interactive companion to three papers · 2025</p>
-    <h1>Solving Polynomials with Polygons</h1>
-    <p class="lede">In 2025, mathematicians found the roots of every polynomial equation
-    hiding inside counts of subdivided polygons. This page lets you play with the
-    discovery, and with two papers that grew out of it.</p>
-    <p class="byline">Built by Pratham Mukewar, MIT class of 2030 and co-author of two of the three papers.</p>
-    <div class="hero-demo" id="hero-demo">
-      <p class="hero-demo-eq"><span class="math"><i>x</i><sup>5</sup> − <i>x</i> − 1 = 0</span> has no formula in radicals. Polygons solve it anyway:</p>
-      <p class="hero-demo-digits"><span class="math"><i>x</i> ≈</span> <span id="hero-digits">1.167303978261419</span></p>
-      <p class="hero-demo-status"><span id="hero-status">16 digits right after two passes of the series.</span>
-        <button class="linklike" id="hero-replay" hidden>replay</button></p>
-    </div>
-    <div class="hero-actions">
-      <a class="hero-cta" href="#playground">try your own equation ↓</a>
-      <button class="hero-cta" id="share-btn" data-tip="Send this page to someone, or copy the link.">share this page</button>
-    </div>
-  </div>
-  <div class="hero-band" id="hero-band" role="img" aria-label="the eleven subdigons of the pentagon"></div>
-  <p class="plate-note" style="text-align:center">The eleven subdigons of the pentagon. The series below knows them as
-    <span class="math">5<i>t</i><sub>2</sub><sup>3</sup> + 5<i>t</i><sub>2</sub><i>t</i><sub>3</sub> + <i>t</i><sub>4</sub></span>.</p>
-  <div class="display-math hero-eq" tabindex="0"><i>α</i> = 1 + <i>t</i><sub>2</sub><i>α</i><sup>2</sup> + <i>t</i><sub>3</sub><i>α</i><sup>3</sup> + <i>t</i><sub>4</sub><i>α</i><sup>4</sup> + ⋯</div>
+<a class="skip-link" href="#solve">Skip to the solver</a>
+
+<header class="top">
+  <a class="mark" href="#solve">Geode</a>
+  <nav aria-label="Sections">
+    <a href="#how">How it works</a>
+    <a href="#new">Is it new?</a>
+    <a href="#further">Further in</a>
+    <a href="#papers">Papers</a>
+  </nav>
+  <button type="button" class="quiet" id="theme" data-tip="Follow your system, or stay light or dark.">Theme: auto</button>
 </header>
 
-<nav class="contents" id="contents" aria-label="contents">
-  <a href="#story">I · The oldest problem</a>
-  <a href="#series">II · The series</a>
-  <a href="#playground">III · The playground</a>
-  <a href="#papers-work">IV · From the papers</a>
-  <a href="#papers">V · The papers</a>
-</nav>
+<main>
 
-<main id="main">
-<p class="howto">Everything on this page is live. Words with a dotted underline explain themselves when you hover or tap them, every plate opens with a “Try” line, and each button says what it does when you hover over it.</p>
+<section class="solve" id="solve" data-embed>
+  <div class="solve-in">
+    <h1>Solve any polynomial by counting polygons</h1>
+    <p class="lede">Cut a polygon along its diagonals and count the ways. Those counts are the coefficients of a series that solves polynomial equations, and this page runs it.</p>
 
-<section id="story">
-  <div class="prose">
-    <p class="eyebrow">I · The oldest problem in algebra</p>
-    <h2>Two hundred years of “unsolvable”</h2>
-    <p>Every quadratic surrenders to a formula written with square roots. Cubics and
-    quartics fell in Renaissance Italy, to formulas built the same way. Then the
-    pattern stopped: in 1824 Abel proved that no such formula exists for degree
-    five, and Galois explained why. Ever since, “unsolvable by radicals” has been
-    where the textbooks end the story.</p>
-    <p>But <span class="term-def" data-tip="A radical is a root: a square root, a cube root, and so on. The classical formulas nest them inside each other.">radicals</span> were always just one kind of answer. In April 2025,
-    N.&nbsp;J.&nbsp;Wildberger and Dean Rubine published a different kind in
-    <i>The American Mathematical Monthly</i>: an explicit series that solves every
-    polynomial equation at once, and its coefficients come from counting pictures,
-    with no nested roots anywhere.</p>
-    <p>The pictures are called <strong><span class="term-def" data-tip="A polygon cut into smaller polygons by diagonals that never cross, with one edge chosen as the roof.">subdigons</span></strong>: a polygon, cut into smaller
-    polygons by diagonals that never cross, with one edge marked as the <span class="term-def" data-tip="The bottom edge, drawn in blue. It pins the picture down, so rotations and reflections count as different subdigons.">roof</span>
-    (drawn <span style="color:var(--link)">blue</span> below). Fix how many triangles,
-    quadrilaterals, and pentagons you want, then ask how many different pictures
-    exist. That count is a <strong><span class="term-def" data-tip="The number of subdigons with a given mix of triangles, quadrilaterals, pentagons, and so on. The Catalan numbers are the triangles-only case.">hyper-Catalan number</span></strong>, and it is the whole
-    engine of the formula.</p>
+    <form id="eq-form" class="eq" autocomplete="off">
+      <label for="eq-input">Your equation</label>
+      <div class="eq-row">
+        <input id="eq-input" type="text" value="x^5 - x - 1 = 0" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" aria-describedby="eq-note">
+        <button type="submit" class="primary">Solve</button>
+      </div>
+      <p id="eq-note" class="note" role="status"></p>
+    </form>
+    <div class="examples" id="examples" role="group" aria-label="Examples"></div>
+    <p class="note" id="shared-note" hidden>Someone sent you this equation. Change it and it’s yours.</p>
+
+    <p class="sr-only" id="answer-said" role="status"></p>
+    <div class="answer" id="answer"><p class="answer-head">1.167303978261418684256045…</p></div>
   </div>
 
-  <div class="plate" id="explorer">
-    <h3 class="plate-title">Plate I · Count the pictures</h3>
-    <p class="try"><b>Try:</b> press + under quadrilaterals and watch the count jump from 21 to 180.</p>
-    <div class="face-key" id="face-key"></div>
-    <div class="controls" id="explorer-controls"></div>
-    <p class="count-line" id="explorer-count" aria-live="polite"></p>
-    <div class="gallery" id="explorer-gallery"></div>
-    <p class="plate-note" id="explorer-note"></p>
-  </div>
-
-  <div class="prose">
-    <p>Every one of those counts comes out of a single closed formula:</p>
-    <div class="display-math" tabindex="0">
-      <i>C</i><sub><b>m</b></sub> =
-      <span class="frac">(2<i>m</i><sub>2</sub> + 3<i>m</i><sub>3</sub> + 4<i>m</i><sub>4</sub> + ⋯)<b>!</b></span>
-      <big>/</big>
-      <span class="frac">(1 + <i>m</i><sub>2</sub> + 2<i>m</i><sub>3</sub> + 3<i>m</i><sub>4</sub> + ⋯)<b>!</b> · <i>m</i><sub>2</sub><b>!</b> <i>m</i><sub>3</sub><b>!</b> <i>m</i><sub>4</sub><b>!</b> ⋯</span>
+  <figure class="stone">
+    <div class="slab">
+      <canvas id="stone-canvas" width="880" height="880" role="img" aria-label="A map of starting points for this equation. Each coloured region leads to one root."></canvas>
+      <svg id="stone-marks" viewBox="0 0 100 100" aria-hidden="true"></svg>
     </div>
-    <p>Set everything except triangles to zero and it collapses to the Catalan
-    numbers <a href="https://oeis.org/A000108" aria-label="the Catalan numbers on the OEIS">1, 1, 2, 5, 14, 42</a>, the
-    classical sequence that counts triangulations of a polygon. The hyper-Catalan array is what the Catalan numbers look like
-    when you allow every shape at once.</p>
+    <p class="says" id="stone-says">Click anywhere to start from there</p>
+    <div class="roots" id="root-list" role="group" aria-label="Roots"></div>
+    <figcaption>Every equation has its own stone. Each point is a place to start, and its colour is the root the polygons reach from there. Each bright line inward is about one more correct digit per pass. In the dark rock the sum blows up. Real numbers run across the middle.</figcaption>
+    <div class="buttons">
+      <button type="button" class="quiet" id="share-eq">Share this equation</button>
+      <button type="button" class="quiet" id="save-stone">Save the stone</button>
+    </div>
+  </figure>
+</section>
+
+<section class="ledger" id="ledger" data-embed>
+  <h2>What one pass adds up</h2>
+  <p>This is all the arithmetic there is. Take the polygons in order of size, count the ways to cut each one, turn the count into a number, and add it on.</p>
+  <div class="controls">
+    <label for="sides">Biggest polygon: <output id="sides-count" for="sides">10</output> sides</label>
+    <input type="range" id="sides" min="2" max="14" value="10">
+    <p class="note" id="sides-note"></p>
+    <label for="start-input" data-tip="A number like 1.2, or 0.5 + 2i for a point off the middle line.">Start at</label>
+    <input type="text" id="start-input" value="1.2" spellcheck="false" autocapitalize="off" autocomplete="off">
+  </div>
+  <div class="scroll" tabindex="0" role="region" aria-label="One pass, polygon by polygon">
+    <table class="rows">
+      <thead><tr><th scope="col">Polygon</th><th scope="col">Ways to cut it</th><th scope="col" class="num">Adds</th><th scope="col" class="num">Total so far</th></tr></thead>
+      <tbody id="ledger-rows"></tbody>
+    </table>
+  </div>
+  <p class="note" id="ledger-sum"></p>
+  <p class="note" id="ledger-form"></p>
+</section>
+
+<section id="how">
+  <h2>How it works</h2>
+
+  <div class="step" id="explorer" data-embed>
+    <div class="words">
+      <h3>Cut a polygon</h3>
+      <p>Cut along diagonals that don’t cross. Mark one edge as the roof, in red, and hang the polygon from it, so that a turned copy counts as a new picture. The papers call the result a <dfn data-tip="A roofed polygon cut into smaller polygons by diagonals that don’t cross.">subdigon</dfn>.</p>
+      <p>Choose how many of each piece you want. The count has a formula, the <dfn data-tip="The number of subdigons with a given mix of pieces. With triangles only, these are the Catalan numbers.">hyper-Catalan number</dfn>, and the page draws every picture so you can check it. Triangles alone give the <a href="https://oeis.org/A000108">Catalan numbers</a> 1, 2, 5, 14, 42.</p>
+    </div>
+    <div class="figure">
+      <div class="steppers" id="mix-steppers"></div>
+      <p class="says" id="mix-count" aria-live="polite"></p>
+      <div id="mix-gallery"></div>
+    </div>
+  </div>
+
+  <div class="step" id="series-plate" data-embed>
+    <div class="words">
+      <h3>Write the counts as a series</h3>
+      <p>Give each triangle a <span class="math"><i>t</i><sub>2</sub></span>, each quadrilateral a <span class="math"><i>t</i><sub>3</sub></span>, each pentagon a <span class="math"><i>t</i><sub>4</sub></span>, and so on. Multiply the labels inside a picture, then add up every picture, smallest polygon first.</p>
+      <p>Click a term to see the pictures it counts.</p>
+    </div>
+    <div class="figure">
+      <div class="series-line" id="series-line"></div>
+      <div id="series-pictures" hidden><p class="says" id="series-says"></p><div id="series-gallery"></div></div>
+    </div>
+  </div>
+
+  <div class="step" id="paneling" data-embed>
+    <div class="words">
+      <h3>Glue, and an equation falls out</h3>
+      <p>Look at the piece touching the roof. If it’s a triangle, its two other sides each carry a smaller picture, which may be a bare edge. All of those together are <span class="math"><i>t</i><sub>2</sub><b>S</b><sup>2</sup></span>. A quadrilateral there gives <span class="math"><i>t</i><sub>3</sub><b>S</b><sup>3</sup></span>. Every picture is either the bare roof or one of these, so</p>
+      <p class="display math"><b>S</b> = 1 + <i>t</i><sub>2</sub><b>S</b><sup>2</sup> + <i>t</i><sub>3</sub><b>S</b><sup>3</sup> + <i>t</i><sub>4</sub><b>S</b><sup>4</sup> + ⋯</p>
+      <p>and the series solves that equation. The papers write this gluing as <span class="math">∇̄</span> and call it the paneling operator.</p>
+    </div>
+    <div class="figure">
+      <div class="controls"><div class="choices" id="pan-shape" role="group" aria-label="Piece at the roof"></div><button type="button" class="quiet" id="pan-again">Glue again</button></div>
+      <div class="pan-stage" id="pan-stage"></div>
+      <div class="slots" id="pan-slots" role="group" aria-label="Pictures to glue, left to right"></div>
+      <p class="says" id="pan-says" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="step words-only">
+    <div class="words">
+      <h3>Your equation is that equation</h3>
+      <p>Pick a start <i class="math">a</i> and write your polynomial around it, as <span class="math"><i>c</i><sub>0</sub> + <i>c</i><sub>1</sub><i>y</i> + <i>c</i><sub>2</sub><i>y</i><sup>2</sup> + ⋯</span> with <span class="math"><i>y</i> = <i>x</i> − <i>a</i></span>. Put <span class="math"><i>y</i> = −(<i>c</i><sub>0</sub>/<i>c</i><sub>1</sub>)<i>α</i></span> and divide by <span class="math"><i>c</i><sub>0</sub></span>. The constant becomes 1, the next coefficient becomes −1, and whatever is left over is your <span class="math"><i>t</i><sub>2</sub>, <i>t</i><sub>3</sub>, …</span> So the root is <span class="math"><i>x</i> = <i>a</i> − (<i>c</i><sub>0</sub>/<i>c</i><sub>1</sub>)<b>S</b></span>.</p>
+      <p>Stop at two sides and <b class="math">S</b> is just 1, which leaves <span class="math"><i>a</i> − <i>c</i><sub>0</sub>/<i>c</i><sub>1</sub></span>. That’s Newton’s method. Newton tried his on <span class="math"><i>x</i><sup>3</sup> = 2<i>x</i> + 5</span>, starting from 2, and it’s one of the examples up top: set the biggest polygon to 2 and you get his steps, with the right digits doubling each time. Allow ten sides and they grow tenfold instead.</p>
+    </div>
+  </div>
+
+  <div class="step words-only" id="when">
+    <div class="words">
+      <h3>Where it stops working</h3>
+      <p>The edges of the colours are exact. At your start the polynomial has some value, and the series tries to follow it down to zero. What can stop it is a flat spot, where the curve turns around. If the value there is closer than zero is, the sum blows up. That’s the rock, and the darkest parts of it are the flat spots themselves.</p>
+      <p>There is colour around every root that isn’t repeated, so there’s always somewhere to start. This page picks a round number inside it for you.</p>
+    </div>
+  </div>
+
+  <div class="step" id="identity" data-embed>
+    <div class="words">
+      <h3>Cut it short and it still balances</h3>
+      <p>You don’t need infinity for any of this. Stop the series anywhere, put the stump back into its equation, and everything up to the cut cancels to exactly zero. Both follow-up papers are about this: one infinite statement is a stack of finite ones, and each can be checked by hand.</p>
+    </div>
+    <div class="figure">
+      <div class="controls">
+        <div class="choices" id="fid-shape" role="group" aria-label="Pieces allowed"></div>
+        <label for="fid-slider">Cut after power <output id="fid-cut" for="fid-slider">5</output></label>
+        <input type="range" id="fid-slider" min="1" max="9" value="5">
+      </div>
+      <p class="line math" id="fid-series" tabindex="0"></p>
+      <p class="line math" id="fid-residual" tabindex="0"></p>
+      <p class="says" id="fid-says" aria-live="polite"></p>
+    </div>
   </div>
 </section>
 
-<section id="series">
-  <div class="prose">
-    <p class="eyebrow">II · The series</p>
-    <h2>Every coefficient is a picture count</h2>
-    <p>Now sort every subdigon by the size of its polygon. <span class="term-def" data-tip="Subdigons are grouped by the size of their polygon. Level d holds the ones with d + 2 vertices.">Level</span> <i>d</i> collects
-    the ones with <i>d</i> + 2 vertices, and each level contributes one bracket to
-    a single series <span class="math"><b>S</b></span>. Click any term below to see
-    exactly which pictures its coefficient is counting.</p>
-  </div>
-  <div class="plate" id="series-plate">
-    <h3 class="plate-title">Plate II · The series, level by level</h3>
-    <p class="try"><b>Try:</b> click 5<i>t</i><sub>2</sub><i>t</i><sub>3</sub> to see the five pictures it counts.</p>
-    <div class="series-line" id="series-line"></div>
-    <p class="plate-note" id="series-totals"></p>
-    <div class="term-detail" id="term-detail" hidden></div>
-  </div>
-  <div class="prose">
-    <p>The Monthly paper’s theorem says this series is a solution
-    <span class="math"><i>α</i> = <b>S</b></span> of the equation at the top of the
-    page. The proof is in the pictures, and it runs on one move. The papers call
-    it the <strong><span class="term-def" data-tip="The gluing move from the papers. It attaches k subdigons to the free sides of a central polygon and returns one bigger subdigon.">paneling operator</span></strong> <span class="math">∇̄<sub>k</sub></span>:
-    take <i>k</i> subdigons, glue them onto the free sides of a central
-    (<i>k</i>+1)-gon, and get one bigger subdigon back. Under the <span class="term-def" data-tip="ψ turns a picture into the monomial t₂ to the number of triangles times t₃ to the number of quadrilaterals and so on, so counting pictures becomes algebra.">accounting map</span>
-    <span class="math"><i>ψ</i></span> that move is exactly the product
-    <span class="math"><i>t</i><sub>k</sub><i>ψ</i>(s<sub>1</sub>)⋯<i>ψ</i>(s<sub>k</sub>)</span>,
-    so summing over every way to fill the slots gives
-    <span class="math"><i>t</i><sub>k</sub><b>S</b><sup>k</sup></span>, and the
-    equation is just an inventory of what can sit against the roof. Perform the
-    move yourself:</p>
-  </div>
-
-  <div class="plate" id="paneling">
-    <h3 class="plate-title">Plate II·b · The paneling operator ∇̄</h3>
-    <p class="try"><b>Try:</b> click a slot to swap its subdigon, then press glue.</p>
-    <div class="controls" id="pan-controls"></div>
-    <div class="controls" id="pan-slots" aria-label="operator slots"></div>
-    <p class="count-line" id="pan-psi" aria-live="polite"></p>
-    <div class="pan-stage" id="pan-stage"></div>
-    <p class="plate-note">Click a slot to swap in a different subdigon, then glue.
-    The operator’s central polygon keeps its color as it absorbs the pieces; the
-    pieces’ roofs become interior diagonals. Every diagonal you have seen on this
-    page is the scar of a ∇̄.</p>
+<section id="new">
+  <h2>Is it new?</h2>
+  <div class="words">
+    <p>Parts of it. Lagrange was solving equations with power series in 1770, and the formula for the counts was in print by 1940, in a paper by Erdélyi and Etherington. Summing by polygon size gives the same numbers as Lagrange’s method, which is why Newton turns up at the bottom of it.</p>
+    <p>What N. J. Wildberger and Dean Rubine added in 2025 is the route. They get the series by gluing polygons, with no calculus, and then pull a factor out of it, which they named the <a href="#geode">Geode</a>. The two follow-up papers prove the finite version and work out the powers. Pratham Mukewar wrote one of them, wrote the other with Rubine, and made this page.</p>
   </div>
 </section>
 
-<section id="playground">
-  <div class="prose">
-    <p class="eyebrow">III · The playground</p>
-    <h2>Watch polygons compute a root</h2>
-    <p>Here is the claim in action. Type any equation up to degree five. A change
-    of scale turns it into the <span class="term-def" data-tip="The equation rescaled so its constant term is 1 and its linear coefficient is −1. The t values are what is left of the other coefficients.">geometric form</span>, and the series, evaluated at the
-    resulting <span class="math"><i>t</i><sub>k</sub></span> values, <span class="term-def" data-tip="The running total settles on one number as more terms are added. When it blows up instead, the series diverges and the picture cannot be trusted.">converges</span> to a
-    root as bigger polygons join the sum. When the
-    <span class="math"><i>t</i><sub>k</sub></span> are too big the series runs away
-    instead; the paper’s fix is the button below. <span class="term-def" data-tip="Rewrite the equation in terms of y = x − a for a good guess a. The t values shrink and the series works again.">Re-center</span> the polynomial at your
-    best guess so far, and go again. Wildberger and Rubine demonstrate exactly
-    this on John Wallis’s cubic <span class="math"><i>x</i><sup>3</sup> − 2<i>x</i> − 5 = 0</span>,
-    a numerical benchmark since 1685; two passes of the series match the true root
-    to sixteen decimal places.</p>
-  </div>
-  <div class="plate" id="playground-plate">
-    <h3 class="plate-title">Plate III · The root playground</h3>
-    <p class="try"><b>Try:</b> pick the x⁵−x−1 preset, watch the series diverge, then press re-center.</p>
-    <p class="try" id="shared-note" hidden><b>Shared with you:</b> this equation came in with the link. Change any coefficient to make it yours.</p>
-    <div class="controls" id="presets"></div>
-    <div class="poly-inputs" id="poly-inputs"></div>
-    <p class="plate-note" id="t-readout"></p>
-    <div class="controls" style="margin-top:0.75rem">
-      <div class="control" style="flex:1;min-width:220px">
-        <label for="level-slider" class="term-def" data-tip="More vertices means more terms of the series. Each step adds every subdigon of that size to the sum.">include polygons up to <span id="level-label"></span> vertices</label>
-        <input type="range" id="level-slider" min="2" max="14" value="10">
+<section id="further">
+  <h2>Further in</h2>
+  <p class="words">Four results from the papers. Each one is counted here, picture by picture, beside its formula.</p>
+
+  <details id="central" data-embed>
+    <summary><h3>Which piece touches the roof</h3><span>12 of 21 are triangles</span></summary>
+    <div class="step">
+      <div class="words">
+        <p>There are 21 ways to cut a hexagon into two triangles and a quadrilateral. A triangle touches the roof in 12 of them, and the quadrilateral in the other 9.</p>
+        <p>Theorem 5 of Rubine and Mukewar gives the split for any mix. With <span class="math"><i>C</i></span> pictures in all, <span class="math"><i>m</i><sub>r</sub></span> pieces of <span class="math"><i>r</i> + 1</span> sides and <span class="math"><i>E</i></span> edges, <span class="math"><i>r</i> · <i>m</i><sub>r</sub> · <i>C</i> ÷ (<i>E</i> − 1)</span> of them have that piece at the roof.</p>
       </div>
-      <button class="action" id="recenter" data-tip="Shift the equation so its center is the current estimate, then run the series again. This is the bootstrap step from the paper.">re-center at current estimate</button>
-      <button class="action" id="reset-center" data-tip="Go back to the starting center for this equation.">reset</button>
-      <button class="action" id="copy-link" data-tip="Send a link that opens the playground on exactly this equation.">share this equation</button>
-      <button class="action" id="two-pass" data-tip="Load Wallis’s cubic at center 2, run the series, re-center, and run it once more, exactly as the Monthly paper does.">replay the paper’s two passes</button>
+      <div class="figure"><div class="choices" id="roof-mix" role="group" aria-label="Mix of pieces"></div><div id="roof-groups"></div></div>
     </div>
-    <div class="playground-grid">
-      <div>
-        <div class="digits" id="digits-series" tabindex="0"><span class="label term-def" data-tip="The center plus the scaled series total, using every polygon up to the size on the slider.">series estimate</span><span class="val"></span></div>
-        <div style="height:0.6rem"></div>
-        <div class="digits" id="digits-root" tabindex="0"><span class="label term-def" data-tip="Durand–Kerner is an ordinary numerical root finder. It is only the answer key here.">true root (Durand–Kerner)</span><span class="val"></span></div>
-        <p class="digit-status" id="digit-status" aria-live="polite"></p>
+  </details>
+
+  <details id="powers" data-embed>
+    <summary><h3>Powers of the series</h3><span>What S³ counts</span></summary>
+    <div class="step">
+      <div class="words">
+        <p>Raise the series to a power and its coefficients still count pictures. A term of <span class="math"><b>S</b><sup>3</sup></span> counts the pictures with one extra quadrilateral, sitting at the roof (Theorem 6), and Theorem 7 gives the number outright.</p>
+        <p>Click a term to count them.</p>
       </div>
-      <div>
-        <div class="chart-wrap" id="err-chart"></div>
-        <p class="plate-note" id="chart-note">The error of the series estimate shrinks as larger polygons are allowed in (log scale).</p>
-      </div>
-      <div>
-        <div class="chart-wrap" id="roots-plane"></div>
-        <p class="plate-note">Every root of the equation in the complex plane. The cross is the
-        series estimate, and it walks toward the circled root as the slider grows.</p>
+      <div class="figure">
+        <div class="choices" id="pow-choose" role="group" aria-label="Power"></div>
+        <div class="series-line" id="pow-line"></div>
+        <div id="pow-pictures" hidden><p class="says" id="pow-says"></p><div id="pow-gallery"></div></div>
       </div>
     </div>
-  </div>
+  </details>
 
-  <div class="prose">
-    <p>Why did Wallis’s cubic need re-centering? The series only converges when
-    the <span class="math"><i>t</i></span> values are small, and for cubics the
-    exact region is known. It is the shape below, with corners at
-    <span class="math"><i>t</i><sub>2</sub> = ±¼</span>, the <span class="term-def" data-tip="The largest size of t for which the series still converges.">radius</span> of the Catalan
-    series, and <span class="math"><i>t</i><sub>3</sub> = ±4⁄27</span>, the radius
-    of the Fuss–Catalan series. Every coefficient of
-    <span class="math"><b>S</b></span> is positive, so only the sizes of the
-    <span class="math"><i>t</i></span> values matter, and the region is symmetric.
-    The dot is wherever the playground currently sits. Wallis’s cubic starts at
-    <span class="math"><i>t</i><sub>3</sub> = 3.1</span>, nowhere near the picture,
-    and a single re-centering drops it at
-    <span class="math">(−0.06, −0.001)</span>, deep inside.</p>
-  </div>
-  <div class="plate" id="region">
-    <h3 class="plate-title">Plate III·b · Where the series converges</h3>
-    <p class="try"><b>Try:</b> pick the x⁵−x−1 preset above. The dot lands far outside; re-center and it comes home.</p>
-    <div class="region-row">
-      <div class="chart-wrap" id="region-plot"></div>
-      <p class="plate-note" id="region-note" aria-live="polite"></p>
+  <details id="words" data-embed>
+    <summary><h3>A picture is a word</h3><span>Raney’s lemma, 1960</span></summary>
+    <div class="step">
+      <div class="words">
+        <p>Put a node in every piece, join pieces that share a cut, and read the tree from the roof down. A piece says how many free sides it has. An outer edge says 0. So a triangle reads 2 0 0.</p>
+        <p>Now run a few words together and start reading from somewhere else in the string. Raney’s lemma says that <i class="math">n</i> words in a row have exactly <i class="math">n</i> starting places that read as <i class="math">n</i> words again. The paper proves it with the rule under the letters: going right to left, a <i class="math">k</i> uses up <i class="math">k</i> finished words and makes one.</p>
+      </div>
+      <div class="figure">
+        <div class="controls"><div class="choices" id="wv-count" role="group" aria-label="How many pictures"></div><button type="button" class="quiet" id="wv-shuffle">Shuffle</button></div>
+        <div class="word-slots" id="wv-slots"></div>
+        <div class="word-line" id="wv-word" role="group" aria-label="The letters, with finished words counted from the right"></div>
+        <div class="controls"><button type="button" class="quiet" id="wv-rotate">Start one letter later</button><p class="says" id="wv-says" aria-live="polite"></p></div>
+      </div>
     </div>
-  </div>
+  </details>
 
-  <div class="prose">
-    <p>There is a sharper way to say what just happened, and it is the claim both
-    finite-interpretation papers share. Convergence is a statement about limits,
-    but the identity is exact long before any limit: cut
-    <span class="math"><b>S</b></span> off at a finite degree, plug the stump into
-    the equation, and every coefficient up to the cutoff cancels to exactly zero.
-    Nothing here is rounded. The first coefficient that survives is the next
-    hyper-Catalan number, waiting to be read off.</p>
-  </div>
-  <div class="plate" id="identity">
-    <h3 class="plate-title">Plate III·c · The finite identity</h3>
-    <p class="try"><b>Try:</b> drag the cutoff to 9 and read off the survivor. It is the next Catalan number, 16796.</p>
-    <div class="controls" id="fid-controls"></div>
-    <p class="series-line" id="fid-series" style="font-size:1.05rem" tabindex="0"></p>
-    <p class="series-line" id="fid-residual" style="font-size:1.05rem" tabindex="0"></p>
-    <p class="plate-note" id="fid-note" aria-live="polite"></p>
-  </div>
-</section>
-
-<section id="papers-work">
-  <div class="prose">
-    <p class="eyebrow">IV · From the papers</p>
-    <h2>What a finite piece of infinity means</h2>
-    <p>The series is an infinite object, and infinite objects invite an obvious
-    question: what exactly is being claimed at any finite stage? The two papers
-    this site accompanies answer it. The first
-    (<a href="https://arxiv.org/abs/2507.20003">Mukewar, 2025</a>) proves the
-    infinite identity is really a family of finite identities, one for each level,
-    and develops the visual language this page borrows. The second
-    (<a href="https://arxiv.org/abs/2508.06739">Rubine and Mukewar, 2025</a>)
-    studies the powers <span class="math"><b>S</b><sup>r</sup></span>, which turn
-    out to count subdigons by the shape sitting against the roof.</p>
-  </div>
-
-  <div class="plate" id="central">
-    <h3 class="plate-title">Plate IV · Who sits against the roof</h3>
-    <p class="try"><b>Try:</b> pick 2 triangles + 1 pentagon. The 28 pictures split exactly in half.</p>
-    <p style="margin-top:0">Of the <span class="math"><i>C</i><sub><b>m</b></sub></span> subdigons of a
-    given type, how many have a triangle as the <span class="term-def" data-tip="The face that touches the roof edge.">central face</span>, the one touching the
-    roof? The Involve paper’s Theorem 5 gives an exact fraction:
-    <span class="math"><i>r</i> · <i>m</i><sub>r</sub> · <i>C</i><sub><b>m</b></sub> / (<i>E</i><sub><b>m</b></sub> − 1)</span>
-    of them have an (<i>r</i>+1)-gon there. Pick a type and check.</p>
-    <div class="controls" id="central-controls"></div>
-    <div id="central-groups"></div>
-  </div>
-
-  <div class="prose">
-    <p>The central face also explains the powers of the series.
-    <span class="math"><b>S</b><sup>r</sup></span> has its own combinatorial
-    reading: each of its coefficients counts subdigons that carry one extra
-    (<i>r</i>+1)-gon against the roof. Theorem 7 of the Involve paper compresses
-    that reading into a closed formula, and every term below checks the formula
-    against a live enumeration when you click it.</p>
-  </div>
-  <div class="plate" id="powers">
-    <h3 class="plate-title">Plate IV·b · Powers of the series</h3>
-    <p class="try"><b>Try:</b> switch to <b>S</b><sup>3</sup> and click 3<i>t</i><sub>3</sub>. All three pictures have a quadrilateral against the roof.</p>
-    <div class="controls" id="pow-controls"></div>
-    <div class="series-line" id="pow-line"></div>
-    <div class="term-detail" id="pow-detail" hidden></div>
-  </div>
-
-  <div class="plate" id="words">
-    <h3 class="plate-title">Plate V · From picture to word</h3>
-    <p class="try"><b>Try:</b> press surprise me, then rotate until the badge says yes.</p>
-    <p style="margin-top:0">The tidy fractions above exist because every subdigon
-    is secretly a tree, and every tree is secretly a word. Put a node in each
-    face, join the faces that share a diagonal, and root the tree at the central
-    face. Now read it from the root: each face says how many free sides it has,
-    then hands off to whatever sits on those sides, and an outer edge just says 0.
-    The result is a string whose rank (add up every letter minus one) is exactly
-    −1. Raney’s lemma from 1960, Theorem 4 in the Involve paper, says a string of
-    rank −<i>n</i> has exactly <i>n</i> rotations that parse back into
-    <i>n</i> words, and the paper’s short proof is the parsing rule itself. Fill
-    the slots, rotate the combined word, and count.</p>
-    <div class="controls" id="wv-controls"></div>
-    <div class="word-slots" id="wv-slots"></div>
-    <div class="word-line" id="wv-word" aria-label="the combined word, current rotation"></div>
-    <div class="controls" style="margin-top:0.8rem">
-      <button class="action" id="wv-rotate" data-tip="Move the first letter to the end and parse again.">rotate ⟳</button>
-      <span class="badge" id="wv-badge" aria-live="polite"></span>
+  <details id="geode" data-embed>
+    <summary><h3>The Geode</h3><span>The factor inside the series</span></summary>
+    <div class="step">
+      <div class="words">
+        <p>If the <span class="math"><i>t</i></span>’s add up to zero, then 1 solves the equation. So <span class="math"><b>S</b> − 1</span> must contain the factor <span class="math"><i>t</i><sub>2</sub> + <i>t</i><sub>3</sub> + <i>t</i><sub>4</sub> + ⋯</span>, and what remains is the Geode:</p>
+        <p class="display math"><b>S</b> − 1 = (<i>t</i><sub>2</sub> + <i>t</i><sub>3</sub> + <i>t</i><sub>4</sub> + ⋯) <b>G</b></p>
+        <p>No entry of <b class="math">G</b> is negative, and in July 2025 Fern Gossow explained why: each one counts a kind of ordered tree. Down the side are Catalan numbers, and along the top the ternary-tree numbers. Tewodros Amdeberhan and Doron Zeilberger proved a formula for the first layer. With a third shape, even computing the entries is hard once they get large.</p>
+      </div>
+      <div class="figure">
+        <div class="controls"><span class="label" id="layer-label">Pentagons</span><div class="choices" id="geode-layer" role="group" aria-labelledby="layer-label"></div></div>
+        <p class="note">Triangles go down the side, quadrilaterals along the top.</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Entries of the Geode"><table class="geode-table" id="geode-table"></table></div>
+      </div>
     </div>
-    <p class="plate-note">Reading from the right, a letter <i>k</i> followed by
-    <i>k</i> finished words becomes one finished word. The bars count the finished
-    words in hand after each letter, and a rotation parses when the whole string
-    reduces to exactly the right number of them. Hover a letter to light up its
-    node.</p>
-  </div>
-
-  <div class="plate" id="geode">
-    <h3 class="plate-title">Plate VI · The Geode</h3>
-    <p class="try"><b>Try:</b> read the first column. 1, 2, 5, 14, 42 are the Catalan numbers, shifted by one.</p>
-    <p style="margin-top:0">One more thing fell out of the Monthly paper. Group the
-    series by faces and a factorization appears:
-    <span class="math"><b>S</b> − 1 = (<i>t</i><sub>2</sub> + <i>t</i><sub>3</sub> + <i>t</i><sub>4</sub> + ⋯) · <b>G</b></span>.
-    Nothing about that division promises whole numbers, yet every entry of
-    <span class="math"><b>G</b></span> is a non-negative integer. Wildberger and
-    Rubine named the array the Geode. Its first row and column are the
-    <a href="https://oeis.org/A000108">Catalan</a> and
-    <a href="https://oeis.org/A001764">Fuss–Catalan</a> numbers; about everything
-    past them, Wildberger writes that
-    “the rest is an enigma.” The table below is computed live from the defining
-    recurrence and checked against the closed form proved in 2025.</p>
-    <div style="overflow-x:auto" tabindex="0" role="region" aria-label="the Geode table"><table class="geode-table" id="geode-table"></table></div>
-  </div>
+  </details>
 </section>
 
 <section id="papers">
-  <div class="prose">
-    <p class="eyebrow">V · Read the actual mathematics</p>
-    <h2>The papers</h2>
+  <h2>Papers</h2>
+  <ul class="papers">
+    <li><a href="https://doi.org/10.1080/00029890.2025.2460966">A Hyper-Catalan Series Solution to Polynomial Equations, and the Geode</a><span>N. J. Wildberger and Dean Rubine, The American Mathematical Monthly 132:5, 2025</span></li>
+    <li><a href="https://arxiv.org/abs/2507.20003">Finite Interpretations of a Hyper-Catalan Series Solution to Polynomial Equations and Visualizations</a><span>Pratham Mukewar, Journal of Student Research, arXiv:2507.20003</span></li>
+    <li><a href="https://arxiv.org/abs/2508.06739">Finite Interpretation of the Hyper-Catalan Series Zero and its Powers</a><span>Dean Rubine and Pratham Mukewar, submitted to Involve, arXiv:2508.06739</span></li>
+  </ul>
+  <p class="words">After those: <a href="https://arxiv.org/abs/2506.17862">Amdeberhan and Zeilberger</a> on the three Geode conjectures, <a href="https://arxiv.org/abs/2507.18097">Gossow</a> on what the Geode counts, <a href="https://arxiv.org/abs/2508.10245">Amdeberhan, Kauers and Zeilberger</a> on why it’s hard to compute, and <a href="https://njwildberger.com/tag/geode/">Wildberger’s own posts</a>.</p>
+</section>
+
+<section id="cite">
+  <h2>Use it in a class or a talk</h2>
+  <div class="words">
+    <p>Any figure can go on your own page. Add <code>?embed=explorer</code> to the address for the cutting figure, or use <code>solve</code>, <code>ledger</code>, <code>paneling</code>, <code>words</code> or <code>geode</code>. To cite the page:</p>
   </div>
-  <div class="paper-cards">
-    <div class="paper-card">
-      <span class="venue">The American Mathematical Monthly · 132:5 · 2025</span>
-      <h3>A Hyper-Catalan Series Solution to Polynomial Equations, and the Geode</h3>
-      <p>N. J. Wildberger and Dean Rubine. This is where the series, the subdigons,
-      and the Geode all come from.</p>
-      <a href="https://doi.org/10.1080/00029890.2025.2460966">doi:10.1080/00029890.2025.2460966 ↗</a>
-    </div>
-    <div class="paper-card">
-      <span class="venue">Journal of Student Research · arXiv:2507.20003</span>
-      <h3>Finite Interpretations of a Hyper-Catalan Series Solution to Polynomial Equations and Visualizations</h3>
-      <p>Pratham Mukewar. It proves the infinite identity holds level by level, and
-      its animation pipeline is the one this page reimplements.</p>
-      <a href="https://arxiv.org/abs/2507.20003">arXiv:2507.20003 ↗</a>
-    </div>
-    <div class="paper-card">
-      <span class="venue">Submitted to Involve · arXiv:2508.06739</span>
-      <h3>Finite Interpretation of the Hyper-Catalan Series Zero and its Powers</h3>
-      <p>Dean Rubine and Pratham Mukewar. It counts subdigons by their central
-      polygon and gives a new proof of Raney’s lemma along the way.</p>
-      <a href="https://arxiv.org/abs/2508.06739">arXiv:2508.06739 ↗</a>
-    </div>
-  </div>
-  <div class="prose">
-    <p style="font-size:0.95rem;color:var(--ink-2)">Background reading: the UNSW
-    newsroom piece on the Monthly paper,
-    <a href="https://www.unsw.edu.au/newsroom/news/2025/05/mathematician-solves-algebras-oldest-problem-using-intriguing-new-number-sequences">“Mathematician solves algebra’s oldest problem”</a> (May 2025),
-    and Wildberger’s <a href="https://njwildberger.com/tag/geode/">blog posts on the Geode</a>.</p>
-  </div>
-  <div class="plate" id="cite">
-    <h3 class="plate-title">Use this page</h3>
-    <p style="margin-top:0">Teaching Catalan numbers, giving a talk, or writing about the series?
-    Link to the page, or drop one plate straight into your own site: add
-    <span class="math">?embed=explorer</span> to the address (or
-    <span class="math">paneling</span>, <span class="math">playground-plate</span>,
-    <span class="math">words</span>, and so on) and it shows that plate alone, ready
-    for an iframe. To cite it:</p>
-    <pre class="bibtex" id="bibtex" tabindex="0">@misc{mukewar2026geode,
+  <pre class="bibtex" id="bibtex" tabindex="0">@misc{mukewar2026geode,
   author       = {Pratham Mukewar},
-  title        = {Geode: Solving Polynomials with Polygons},
+  title        = {Geode: Solve Any Polynomial by Counting Polygons},
   year         = {2026},
   howpublished = {\url{https://prathammukewar.github.io/geode/}},
-  note         = {Interactive companion to arXiv:2507.20003 and arXiv:2508.06739}
+  note         = {Companion to arXiv:2507.20003 and arXiv:2508.06739}
 }</pre>
-    <div class="controls">
-      <button class="action" id="copy-bibtex" data-tip="Copy the BibTeX entry.">copy BibTeX</button>
-      <button class="action" id="copy-embed" data-tip="Copy an iframe that embeds the subdigon explorer.">copy embed code</button>
-    </div>
+  <div class="buttons">
+    <button type="button" class="quiet" id="copy-bibtex">Copy BibTeX</button>
+    <button type="button" class="quiet" id="copy-embed">Copy embed code</button>
   </div>
 </section>
 
 </main>
 
 <footer>
-  <p class="math"><i>α</i> = 1 + <i>t</i><sub>2</sub> + (2<i>t</i><sub>2</sub><sup>2</sup> + <i>t</i><sub>3</sub>) + (5<i>t</i><sub>2</sub><sup>3</sup> + 5<i>t</i><sub>2</sub><i>t</i><sub>3</sub> + <i>t</i><sub>4</sub>) + ⋯</p>
-  <p><strong>Geode</strong> · made by Pratham Mukewar · Nashua, NH → Cambridge, MA · 2026<br>
-  Every number on this page is computed in your browser. On load, the site
-  re-enumerates the small subdigons and checks them against the closed formulas:
-  <span id="self-check">running self-check…</span></p>
-  <p><a href="https://github.com/prathammukewar/geode">GitHub</a> · MIT license</p>
+  <p>Made by Pratham Mukewar. The <a href="https://github.com/prathammukewar/geode">code</a> is on GitHub under the MIT license.</p>
+  <p>Everything here is worked out in your browser. <span id="self-check"></span></p>
 </footer>
 
 <script type="module" src="js/app.js"></script>

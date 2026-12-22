@@ -5,57 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Subdigon of the Day</title>
 <style>
-:root {
-  --paper: #FBFAF7; --plate: #FFFFFF; --ink: #1C2026; --ink-2: #575C64;
-  --muted: #8B8E94; --hairline: #E5E3DC; --accent: #2a78d6;
-  --f3: #2a78d6; --f4: #eb6834; --f5: #1baf7a; --f6: #eda100; --f7: #e87ba4;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #14171C; --plate: #1B1F26; --ink: #E9E7E1; --ink-2: #B4B8BF;
-    --muted: #878B92; --hairline: #2A2F37; --accent: #3987e5;
-    --f3: #3987e5; --f4: #d95926; --f5: #199e70; --f6: #c98500; --f7: #d55181;
-  }
-}
+:root { --ground: #f1f2f0; --text: #1b1f1c; --text-2: #474d49; --muted: #5f6661; --roof: #b3321f; --f3: #4f86c6; --f4: #d9a236; --f5: #4c9a6e; --f6: #b4589b; --f7: #5aa3a3; --fill: 34%; }
+@media (prefers-color-scheme: dark) { :root { --ground: #131514; --text: #eceeea; --text-2: #b4bab5; --muted: #969d98; --roof: #f08a72; --fill: 42%; } }
 * { box-sizing: border-box; }
-body {
-  margin: 0; min-height: 100vh; display: grid; place-items: center;
-  background: var(--paper); color: var(--ink);
-  font-family: "Iowan Old Style", Georgia, serif;
-}
-.card {
-  text-align: center; padding: 2.5rem 2rem; max-width: 30rem;
-}
-.eyebrow {
-  font-family: ui-monospace, Menlo, monospace; font-size: 0.7rem;
-  letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted);
-}
-.subdigon { display: block; margin: 1.2rem auto; }
-.subdigon .face-3 { fill: color-mix(in srgb, var(--f3) 22%, transparent); }
-.subdigon .face-4 { fill: color-mix(in srgb, var(--f4) 22%, transparent); }
-.subdigon .face-5 { fill: color-mix(in srgb, var(--f5) 24%, transparent); }
-.subdigon .face-6 { fill: color-mix(in srgb, var(--f6) 24%, transparent); }
-.subdigon .face-7 { fill: color-mix(in srgb, var(--f7) 24%, transparent); }
-.subdigon .outline { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; }
-.subdigon .diagonal { stroke: var(--ink); stroke-width: 1.1; opacity: 0.85; }
-.subdigon .root-edge { stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; }
-.subdigon .vertex { fill: var(--ink); }
-h1 { font-size: 1.15rem; font-weight: 600; margin: 0.2rem 0; }
-p { color: var(--ink-2); font-size: 0.95rem; line-height: 1.55; margin: 0.4rem 0; }
-.count { font-family: ui-monospace, Menlo, monospace; color: var(--accent); font-weight: 600; }
-.math { font-family: "STIX Two Text", "Times New Roman", serif; font-size: 1.05rem; }
-a { color: var(--accent); }
-.foot { margin-top: 1.4rem; font-size: 0.8rem; color: var(--muted); }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--ground); color: var(--text); font: 17px/1.55 system-ui, sans-serif; }
+main { padding: 32px 24px; max-width: 480px; }
+#date { color: var(--muted); font-size: 15px; margin: 0; }
+.subdigon { display: block; margin: 24px 0; overflow: visible; }
+.face-3 { --shape: var(--f3); } .face-4 { --shape: var(--f4); } .face-5 { --shape: var(--f5); } .face-6 { --shape: var(--f6); } .face-7, .face-8 { --shape: var(--f7); }
+.subdigon .face { fill: color-mix(in srgb, var(--shape) var(--fill), transparent); }
+.subdigon .outline { fill: none; stroke: var(--text); stroke-width: 1.2; stroke-linejoin: round; }
+.subdigon .diagonal { stroke: var(--text); stroke-width: 0.9; }
+.subdigon .roof { stroke: var(--roof); stroke-width: 2.6; stroke-linecap: round; }
+.subdigon .vertex { fill: var(--text); }
+h1 { font-size: 24px; font-weight: 500; line-height: 1.25; margin: 0; }
+p { margin: 8px 0 0; color: var(--text-2); }
+.math { font-family: "STIX Two Text", "Times New Roman", serif; font-size: 1.06em; }
+a { color: inherit; text-decoration-color: var(--roof); text-underline-offset: 3px; }
 </style>
 </head>
 <body>
-<main class="card">
-  <p class="eyebrow" id="date"></p>
+<main>
+  <p id="date"></p>
   <div id="figure"></div>
   <h1 id="title"></h1>
   <p id="detail"></p>
-  <p class="foot">Pictures like this one solve polynomial equations ·
-  <a id="site-link" href="https://prathammukewar.github.io/geode/">see why ↗</a></p>
+  <p><a href="https://prathammukewar.github.io/geode/">See how these solve equations</a></p>
 </main>
 <script type="module" src="newtab.js"></script>
 </body>

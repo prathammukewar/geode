@@ -1,13 +1,14 @@
-// Plate V: from picture to word. Put a node in every face of a subdigon, join
-// faces that share a diagonal, and root the tree at the central face. Reading
-// the tree in preorder gives a word: each face writes its number of free sides,
-// each outer edge writes 0. The rank of a word is the sum of (letter − 1), and
-// a subdigon's word always has rank −1. Theorem 4 of Rubine–Mukewar (Raney's
-// lemma) says a string of rank −n has exactly n cyclic rotations that parse as
-// a list of n words, and the parsing rule below is their proof.
+// A picture as a word. Put a node in every piece, join pieces that share a
+// diagonal, and hang the tree from the piece at the roof. Reading it top down
+// and left to right gives a word: each piece writes its number of free sides
+// and each outer edge writes 0. The rank of a word is the sum of (letter − 1),
+// and one picture always has rank −1. Raney's lemma (Theorem 4 of Rubine and
+// Mukewar) says a string of rank −n has exactly n rotations that read as n
+// words, and the parsing rule below is their proof.
 
 import { enumerateDissections } from './subdigons.js';
 import { vertexPositions, renderSubdigon } from './viz.js';
+import { choices } from './dom.js';
 
 export function dualTree(faces, n) {
   if (!faces.length) return { face: null, k: 0, children: [], edge: [0, n - 1] };
@@ -93,7 +94,6 @@ export function renderTreeOverlay(faces, n, { size = 120 } = {}) {
   return base.replace('</svg>', overlay + '</svg>');
 }
 
-/* ---------- Plate V UI ---------- */
 const WORD_OPTIONS = [];
 for (let n = 2; n <= 5; n++) for (const f of enumerateDissections(n)) WORD_OPTIONS.push({ n, faces: f });
 
@@ -105,63 +105,61 @@ function slotWord(i) {
   return wordOf(dualTree(o.faces, o.n));
 }
 
-function renderWords() {
-  wvEl('wv-controls').innerHTML = [1, 2, 3].map(r =>
-    `<button class="preset" data-r="${r}" aria-pressed="${r === wv.r}" data-tip="Chain ${r} subdigon word${r > 1 ? 's' : ''} together. The rank is −${r}, so exactly ${r} rotation${r > 1 ? 's' : ''} should parse.">${r} word${r > 1 ? 's' : ''} · rank −${r}</button>`
-  ).join('') + `<button class="action" id="wv-surprise" data-tip="Fill every slot at random.">surprise me</button>`;
-  wvEl('wv-controls').querySelectorAll('[data-r]').forEach(b =>
-    b.addEventListener('click', () => { wv.r = +b.dataset.r; wv.offset = 0; renderWords(); }));
-  wvEl('wv-surprise').addEventListener('click', () => {
-    wv.slots = wv.slots.map(() => Math.floor(Math.random() * WORD_OPTIONS.length));
-    wv.offset = 0;
-    renderWords();
+function drawWords() {
+  wvEl('wv-slots').querySelectorAll('.word-slot').forEach((b, i) => {
+    b.hidden = i >= wv.r;
+    if (b.hidden) return;
+    const o = WORD_OPTIONS[wv.slots[i]];
+    b.innerHTML = `${renderTreeOverlay(o.faces, o.n, { size: 132 })}<span class="slot-word">${slotWord(i).join(' ')}</span>`;
   });
-
-  wvEl('wv-slots').innerHTML = wv.slots.slice(0, wv.r).map((opt, i) => {
-    const o = WORD_OPTIONS[opt];
-    return `<button class="word-slot slot-${i}" data-i="${i}" data-tip="Click to swap in the next subdigon. The numbers underneath are its word." aria-label="slot ${i + 1}: swap this subdigon">
-      ${renderTreeOverlay(o.faces, o.n, { size: 120 })}
-      <span class="slot-word">${slotWord(i).join(' ')}</span>
-    </button>`;
-  }).join('');
-  wvEl('wv-slots').querySelectorAll('.word-slot').forEach(b => b.addEventListener('click', () => {
-    const i = +b.dataset.i;
-    wv.slots[i] = (wv.slots[i] + 1) % WORD_OPTIONS.length;
-    wv.offset = 0;
-    renderWords();
-  }));
-
-  // the combined word, tagged so each letter remembers its slot and node
-  const tagged = [];
-  for (let i = 0; i < wv.r; i++) slotWord(i).forEach((k, idx) => tagged.push({ k, slot: i, idx }));
-  const rot = rotate(tagged, wv.offset % tagged.length);
-  const letters = rot.map(t => t.k);
-  const parsed = parseWords(letters);
-  const good = validRotations(letters, wv.r);
-  const maxTrace = Math.max(1, ...parsed.trace.filter(v => v !== null));
-  const failAt = parsed.ok ? -1 : parsed.trace.findIndex((v, i) => v === null && (i === letters.length - 1 || parsed.trace[i + 1] !== null));
-
-  wvEl('wv-word').innerHTML = rot.map((t, i) => {
-    const v = parsed.trace[i];
-    const h = v === null ? 0 : 6 + (v / maxTrace) * 22;
-    return `<span class="letter slot-${t.slot}${i === failAt ? ' fail' : ''}" data-slot="${t.slot}" data-idx="${t.idx}">
-      <span class="glyph">${t.k}</span>
-      <span class="bar${v === null ? ' none' : ''}" style="height:${h.toFixed(0)}px" title="${v === null ? 'stuck' : v + ' finished'}"></span>
-    </span>`;
-  }).join('');
-  wvEl('wv-word').querySelectorAll('.letter').forEach(el => {
-    const node = () => wvEl('wv-slots').querySelector(`.word-slot.slot-${el.dataset.slot} .tree-node[data-idx="${el.dataset.idx}"]`);
-    el.addEventListener('mouseenter', () => node()?.classList.add('hl'));
-    el.addEventListener('mouseleave', () => node()?.classList.remove('hl'));
-  });
-
-  const thisOne = parsed.ok && parsed.count === wv.r;
-  wvEl('wv-badge').className = 'badge ' + (thisOne ? 'ok' : 'bad');
-  wvEl('wv-badge').textContent =
-    `rank ${rank(letters)} · this rotation parses as ${wv.r} word${wv.r > 1 ? 's' : ''}: ${thisOne ? 'yes' : 'no'} · ${good.length} of ${letters.length} rotations do`;
+  drawRotation();
 }
 
-if (typeof document !== 'undefined' && document.getElementById('wv-controls')) {
-  renderWords();
-  document.getElementById('wv-rotate').addEventListener('click', () => { wv.offset += 1; renderWords(); });
+function drawRotation() {
+  // the words run together, each letter remembering its picture and node
+  const tagged = [];
+  for (let i = 0; i < wv.r; i++) slotWord(i).forEach((k, idx) => tagged.push({ k, slot: i, idx }));
+  const turned = rotate(tagged, wv.offset % tagged.length);
+  const letters = turned.map(t => t.k);
+  const parsed = parseWords(letters);
+  const good = validRotations(letters, wv.r);
+  const stuckAt = parsed.ok ? -1 : parsed.trace.lastIndexOf(null);
+
+  wvEl('wv-word').innerHTML = turned.map((t, i) => {
+    const v = parsed.trace[i];
+    return `<span class="letter slot-${t.slot}${i === stuckAt ? ' stuck' : ''}" data-slot="${t.slot}" data-idx="${t.idx}">
+      <span class="glyph">${t.k}</span><span class="tally">${v === null ? '' : v}</span></span>`;
+  }).join('');
+
+  const reads = parsed.ok && parsed.count === wv.r;
+  wvEl('wv-says').innerHTML = `${reads ? `<b>Reads as ${wv.r} word${wv.r > 1 ? 's' : ''}.</b>` : `<b>Doesn't read</b> as ${wv.r} word${wv.r > 1 ? 's' : ''}.`}
+    ${good.length} of the ${letters.length} rotations do.`;
+}
+
+if (typeof document !== 'undefined' && document.getElementById('wv-slots')) {
+  choices(wvEl('wv-count'), [1, 2, 3].map(r => ({ value: r, label: `${r} picture${r > 1 ? 's' : ''}`, tip: `Expect exactly ${r} rotation${r > 1 ? 's' : ''} that read${r > 1 ? '' : 's'}.` })),
+    wv.r, r => { wv.r = r; wv.offset = 0; drawWords(); });
+  wvEl('wv-slots').innerHTML = wv.slots.map((_, i) =>
+    `<button type="button" class="word-slot slot-${i}" aria-label="swap picture ${i + 1}" data-tip="Click for another picture."></button>`).join('');
+  wvEl('wv-slots').addEventListener('click', e => {
+    const b = e.target.closest('.word-slot');
+    if (!b) return;
+    const i = [...wvEl('wv-slots').children].indexOf(b);
+    wv.slots[i] = (wv.slots[i] + 1) % WORD_OPTIONS.length;
+    wv.offset = 0;
+    drawWords();
+  });
+  wvEl('wv-rotate').addEventListener('click', () => { wv.offset += 1; drawRotation(); });
+  wvEl('wv-shuffle').addEventListener('click', () => {
+    wv.slots = wv.slots.map(() => Math.floor(Math.random() * WORD_OPTIONS.length));
+    wv.offset = 0;
+    drawWords();
+  });
+  const light = (e, on) => {
+    const l = e.target.closest?.('.letter');
+    if (l) wvEl('wv-slots').querySelector(`.slot-${l.dataset.slot} .tree-node[data-idx="${l.dataset.idx}"]`)?.classList.toggle('lit', on);
+  };
+  wvEl('wv-word').addEventListener('mouseover', e => light(e, true));
+  wvEl('wv-word').addEventListener('mouseout', e => light(e, false));
+  drawWords();
 }

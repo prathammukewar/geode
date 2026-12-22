@@ -4,7 +4,7 @@
 // Conventions follow Wildberger–Rubine: a type vector m assigns to each
 // index k >= 2 the number m_k of (k+1)-gon faces, so m_2 counts triangles,
 // m_3 counts quadrilaterals, and so on. A subdigon of type m lives in a
-// polygon with n(m) = 2 + Σ (k-1)·m_k vertices.
+// polygon with n(m) = 2 + Σ (k-1)·m_k corners.
 
 export function factorial(n) {
   let r = 1n;
@@ -126,22 +126,21 @@ export function powerCoeff(r, m) {
     (factorial(r - 2 + vertexCount(m)) * denom);
 }
 
-// Bi-Tri slice of the Geode array G, defined by S − 1 = (t2 + t3 + …)·G,
-// i.e. C[m2,m3] = G[m2−1,m3] + G[m2,m3−1] for (m2,m3) ≠ (0,0). Solving for
-// the first summand: G[a][b] = C[a+1,b] − G[a+1][b−1], so column b needs
-// deeper rows of column b−1; compute rows+cols rows internally.
-export function geodeBiTri(rows, cols) {
-  const R = rows + cols;
-  const G = Array.from({ length: R }, () => Array(cols).fill(0n));
-  for (let b = 0; b < cols; b++) {
-    for (let a = 0; a + 1 < R || b === 0; a++) {
-      if (a >= R) break;
-      const C = hyperCatalan({ 2: a + 1, 3: b });
-      const diag = b > 0 && a + 1 < R ? G[a + 1][b - 1] : 0n;
-      G[a][b] = C - diag;
-    }
+// The Geode G is what is left of S − 1 after dividing out t2 + t3 + t4 + ⋯, so
+// C_m is the sum of G over the types one piece smaller. Read backwards, with a
+// triangles, b quadrilaterals and c pentagons:
+//   G[a,b,c] = C[a+1,b,c] − G[a+1,b−1,c] − G[a+1,b,c−1]
+// Entries checked against Amdeberhan, Kauers and Zeilberger (2025).
+const geodeMemo = new Map();
+export function geodeEntry(a, b, c = 0) {
+  const key = `${a},${b},${c}`;
+  if (!geodeMemo.has(key)) {
+    let g = hyperCatalan({ 2: a + 1, 3: b, 4: c });
+    if (b > 0) g -= geodeEntry(a + 1, b - 1, c);
+    if (c > 0) g -= geodeEntry(a + 1, b, c - 1);
+    geodeMemo.set(key, g);
   }
-  return G.slice(0, rows);
+  return geodeMemo.get(key);
 }
 
 // All type vectors over face-size indices ks (e.g. [2,3,5]) whose polygon has

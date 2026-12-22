@@ -1,109 +1,95 @@
 # Geode
 
-![The title Solving Polynomials with Polygons above the eleven subdivided pentagons](assets/og.png)
+![The stone of x⁵ − x − 1 beside the title, Solve any polynomial by counting polygons](assets/og.png)
 
-Live at [prathammukewar.github.io/geode](https://prathammukewar.github.io/geode/).
+**[prathammukewar.github.io/geode](https://prathammukewar.github.io/geode/)**
 
-In 2025, Wildberger and Rubine published a power series that solves every
-polynomial equation, with coefficients that count subdivided polygons rather
-than coming from nested radicals. I worked on two follow-up papers about the
-finite structure behind that series, and this site is the interactive version
-of the math. Every number on the page is computed in your browser: the polygons
-behind each coefficient are enumerated and drawn while you watch, and the
-series converges to roots of real equations in front of you.
+Type a polynomial equation and Geode finds its roots by counting the ways to
+cut up polygons. For x⁵ − x − 1 = 0, which no formula with roots and powers can
+solve, three passes from the starting guess 1.2 give 956 correct digits.
 
-Things to try:
+The series behind it was published by N. J. Wildberger and Dean Rubine in 2025.
+I wrote one follow-up paper on it and co-wrote another with Rubine, and this is
+the version you can use.
 
-- Pick a mix of triangles, quadrilaterals, and pentagons in Plate I. The site
-  draws every subdivision of that type, and the count lands exactly on the
-  hyper-Catalan formula.
-- Click any term of the series in Plate II to see the pictures its coefficient
-  counts.
-- Fill the slots of the paneling operator in Plate II·b and watch it glue the
-  pieces into one subdigon. That single move is the reason the series solves
-  the equation.
-- Load Wallis's cubic x³ − 2x − 5 = 0 in the playground and drag the
-  polygon-size slider. Nine digits of the root appear before the polygons
-  reach ten vertices, and the complex-plane panel shows the estimate walking
-  onto the circled root.
-- Load x⁵ − x − 1, a quintic with no formula in radicals. The series diverges
-  at first; press re-center once and it lands on the root anyway.
-- Press "replay the paper's two passes" and watch Wallis's cubic go from a
-  diverging series to sixteen matching digits, exactly as the Monthly paper
-  reports. Plate III·b shows why the first pass needed re-centering: the dot
-  starts far outside the convergence region and lands deep inside it.
-- Cut the series at degree 7 in Plate III·c. Every coefficient cancels to an
-  exact zero in big-integer arithmetic, and the lone survivor is the next
-  Catalan number.
-- Fill the slots in Plate V with subdigons, then rotate the combined word.
-  With three subdigons the rank is −3 and exactly three rotations parse, which
-  is Raney's lemma doing its job in front of you.
-- Open a term of S³ in Plate IV·b to see the subdigons with a central
-  quadrilateral that the coefficient counts.
-- Set up any equation you like, press share this equation, and send it. The
-  link opens the playground on your exact setup.
+## What the picture shows
 
-The site is plain HTML, CSS, and ES modules, with no framework and no build
-step, so GitHub Pages serves the repo as-is.
+Every equation gets its own stone. Each point of the disc is a starting guess in
+the complex plane, and its colour is the root the series reaches from there. Each
+bright line inward is worth about one more correct digit per pass. The grey rock
+is where the series blows up.
 
-## The papers
+The edges are exact. Adding up the pictures polygon by polygon is the same as
+expanding the inverse function of p around p(a), so the sum converges when 0 is
+closer to p(a) than the nearest branch point. `makeMap` in `js/solver.js` finds
+that branch point by following the curve from the starting guess.
 
-- Pratham Mukewar, *Finite Interpretations of a Hyper-Catalan Series Solution
-  to Polynomial Equations and Visualizations*, Journal of Student Research.
-  [arXiv:2507.20003](https://arxiv.org/abs/2507.20003)
-- Dean Rubine and Pratham Mukewar, *Finite Interpretation of the Hyper-Catalan
-  Series Zero and its Powers*, submitted to Involve.
-  [arXiv:2508.06739](https://arxiv.org/abs/2508.06739)
-- N. J. Wildberger and Dean Rubine, *A Hyper-Catalan Series Solution to
-  Polynomial Equations, and the Geode*, The American Mathematical Monthly
-  132:5 (2025). [doi:10.1080/00029890.2025.2460966](https://doi.org/10.1080/00029890.2025.2460966)
+## Things to try
 
-## Embed a plate
+- `x^3 = 2x + 5` from 2, with the biggest polygon set to 2. That is Newton's
+  method on the example Newton used, and the correct digits double each pass.
+  Set it to 10 and they grow tenfold.
+- `8x^3 - 6x + 1 = 0`, where one of the roots is sin 10°.
+- `(x-1)^2(x+3) = 0`. The series can't work at a repeated root, so the page
+  divides the extra copy out first.
+- Click in the grey and read the table to see what blowing up looks like.
+- Save the stone of any equation as a picture, or share a link that opens on it.
 
-Any plate can stand alone inside an iframe. Add `?embed=` and the plate's id
-to the address, for example `?embed=explorer`, `?embed=paneling`,
-`?embed=playground-plate`, `?embed=identity`, or `?embed=words`:
+## Run it
 
-```html
-<iframe src="https://prathammukewar.github.io/geode/?embed=explorer"
-        width="100%" height="720" style="border:0"
-        title="Geode: count the pictures"></iframe>
-```
-
-## Run locally
+There is no build step and nothing to install.
 
 ```
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000.
-
-## Tests
+Then open http://localhost:8000. The tests need Node:
 
 ```
 node test/test.mjs
 ```
 
-The tests enumerate all dissections of small polygons and compare the totals to
-the super-Catalan numbers, check every type class against the closed
-hyper-Catalan formula, build the Geode table two independent ways, and run the
-series solver on equations with known roots, including Wallis's cubic and the
-cubic whose root is sin 10°. They also check the powers formula against brute
-enumeration of central faces and expand the finite identity exactly, zero by
-zero.
+They check each claim on the page a second way. The picture counts are compared
+with the closed formula, the digits of √2 with an integer square root, the
+stone's edges with the measured growth of the series on 400 random equations, and
+the three-shape Geode with the values printed in arXiv:2508.10245.
 
-## Layout
+## Put a figure on your own page
 
-| Path | What it is |
+```html
+<iframe src="https://prathammukewar.github.io/geode/?embed=explorer"
+        width="100%" height="640" style="border:0"
+        title="Geode: count the pictures"></iframe>
+```
+
+`explorer` can be swapped for `solve`, `ledger`, `series-plate`, `paneling`,
+`identity`, `central`, `powers`, `words` or `geode`.
+
+## Files
+
+| Path | What it does |
 |---|---|
-| `js/subdigons.js` | dissection enumeration, type vectors, hyper-Catalan and Geode numbers |
-| `js/solver.js` | polynomial to geometric form, series partial sums, Durand–Kerner reference roots |
-| `js/viz.js` | SVG rendering of subdigons |
-| `js/paneling.js` | the paneling-operator animation |
-| `js/identity.js` | the finite-identity checker |
-| `js/powers.js` | the powers-of-S explorer |
-| `js/words.js` | dual trees, Łukasiewicz words, and the Raney parsing rule |
-| `js/app.js` | page wiring |
-| `extension/` | the "Subdigon of the Day" new-tab Chrome extension |
-| `build.mjs` | bundles everything into `dist/single.html` |
-| `assets/` | favicon, app icons, and the social preview image |
+| `js/subdigons.js` | cuts polygons, counts them, and builds the Geode |
+| `js/poly.js` | reads a typed equation into exact fractions |
+| `js/solver.js` | the series, where it converges, and the big-integer digits |
+| `js/stone.js` | samples and paints the stone |
+| `js/solve.js` | the solver at the top of the page |
+| `js/pictures.js`, `paneling.js`, `identity.js`, `powers.js`, `words.js`, `array.js` | one figure each |
+| `js/viz.js`, `text.js`, `dom.js`, `tips.js`, `app.js` | drawing, number formatting, and page wiring |
+| `extension/` | a new-tab page for Chrome with one picture a day |
+| `tools/icons.mjs` | draws the icons from the stone |
+| `build.mjs` | writes a single-file copy to `dist/` |
+
+## Papers
+
+- N. J. Wildberger and Dean Rubine, *A Hyper-Catalan Series Solution to
+  Polynomial Equations, and the Geode*, The American Mathematical Monthly 132:5
+  (2025). [doi:10.1080/00029890.2025.2460966](https://doi.org/10.1080/00029890.2025.2460966)
+- Pratham Mukewar, *Finite Interpretations of a Hyper-Catalan Series Solution to
+  Polynomial Equations and Visualizations*, Journal of Student Research.
+  [arXiv:2507.20003](https://arxiv.org/abs/2507.20003)
+- Dean Rubine and Pratham Mukewar, *Finite Interpretation of the Hyper-Catalan
+  Series Zero and its Powers*, submitted to Involve.
+  [arXiv:2508.06739](https://arxiv.org/abs/2508.06739)
+
+MIT license.

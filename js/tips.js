@@ -1,84 +1,55 @@
-// Hover help. Any element with a data-tip attribute explains itself on hover,
-// on keyboard focus, or on tap. One shared tooltip element is positioned near
-// the target and linked with aria-describedby while it is showing.
+// Hover help. Anything with data-tip explains itself on hover, on keyboard
+// focus, or on tap if it is a word in the text. One tooltip element is shared
+// and tied to its target with aria-describedby while it shows.
 
-const tip = document.createElement('div');
-tip.id = 'tip';
-tip.setAttribute('role', 'tooltip');
-tip.hidden = true;
-document.body.appendChild(tip);
-let current = null;
-let shownAt = 0;
+const tipBox = document.createElement('div');
+tipBox.id = 'tip';
+tipBox.setAttribute('role', 'tooltip');
+tipBox.hidden = true;
+document.body.appendChild(tipBox);
+let tipFor = null, tipSince = 0;
 
-function place(el) {
-  const r = el.getBoundingClientRect();
-  tip.style.left = '0px';
-  tip.style.top = '0px';
-  const w = tip.offsetWidth, h = tip.offsetHeight;
-  let left = r.left + r.width / 2 - w / 2;
-  left = Math.max(8, Math.min(window.innerWidth - w - 8, left));
-  let top = r.top - h - 10;
-  let below = false;
-  if (top < 8) { top = r.bottom + 10; below = true; }
-  tip.style.left = `${left + window.scrollX}px`;
-  tip.style.top = `${top + window.scrollY}px`;
-  tip.classList.toggle('below', below);
+function placeTip() {
+  const r = tipFor.getBoundingClientRect();
+  tipBox.style.left = tipBox.style.top = '0px';
+  const w = tipBox.offsetWidth, h = tipBox.offsetHeight;
+  const left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+  const top = r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8;
+  tipBox.style.left = `${left + window.scrollX}px`;
+  tipBox.style.top = `${top + window.scrollY}px`;
 }
-
-function show(el) {
-  if (current === el) return;
-  hide();
-  tip.textContent = el.dataset.tip;
-  tip.hidden = false;
-  place(el);
+function showTip(el) {
+  if (tipFor === el) return;
+  hideTip();
+  tipFor = el;
+  tipSince = performance.now();
+  tipBox.textContent = el.dataset.tip;
+  tipBox.hidden = false;
+  placeTip();
   el.setAttribute('aria-describedby', 'tip');
-  current = el;
-  shownAt = performance.now();
+}
+function hideTip() {
+  tipFor?.removeAttribute('aria-describedby');
+  tipFor = null;
+  tipBox.hidden = true;
 }
 
-function hide() {
-  if (!current) return;
-  current.removeAttribute('aria-describedby');
-  current = null;
-  tip.hidden = true;
-}
-
-// prose terms are not otherwise focusable; give them a tab stop
-function prepare(root = document) {
-  root.querySelectorAll('.term-def[data-tip]').forEach(el => {
-    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
-  });
-}
-prepare();
-new MutationObserver(muts => {
-  for (const m of muts) for (const node of m.addedNodes) if (node.nodeType === 1) prepare(node);
-}).observe(document.body, { childList: true, subtree: true });
-
+document.querySelectorAll('dfn[data-tip]').forEach(el => el.setAttribute('tabindex', '0'));
 document.addEventListener('mouseover', e => {
-  if (current && !current.isConnected) hide();
   const el = e.target.closest('[data-tip]');
-  if (el) show(el);
-  else if (current && !tip.contains(e.target)) hide();
+  if (el) showTip(el); else if (tipFor) hideTip();
 });
 document.addEventListener('focusin', e => {
   const el = e.target.closest('[data-tip]');
-  if (el) show(el);
+  // a mouse press also focuses; only speak up for the keyboard
+  if (el && el.matches(':focus-visible')) showTip(el);
 });
-document.addEventListener('focusout', e => {
-  if (current && e.target.closest('[data-tip]') === current) hide();
-});
+document.addEventListener('focusout', hideTip);
 document.addEventListener('click', e => {
-  const term = e.target.closest('.term-def[data-tip]');
-  if (term) {
-    // a tap fires mouseover first, which has just opened the tip, so only a later tap closes it
-    if (current === term && performance.now() - shownAt > 400) hide();
-    else show(term);
-    return;
-  }
-  // a control was pressed or the page was tapped: the tip has done its job,
-  // and the control may have been redrawn underneath it
-  hide();
+  const word = e.target.closest('dfn[data-tip]');
+  if (!word) return hideTip();
+  // a tap sends mouseover first, which has just opened it
+  if (tipFor === word && performance.now() - tipSince > 400) hideTip(); else showTip(word);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
-window.addEventListener('scroll', () => { if (current) place(current); }, { passive: true });
-window.addEventListener('resize', () => { if (current) place(current); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+window.addEventListener('scroll', () => { if (tipFor) placeTip(); }, { passive: true });
